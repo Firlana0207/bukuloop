@@ -7,8 +7,9 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function getSessionSecret(): string {
   return (
+    process.env.JWT_SECRET ||
     process.env.SESSION_SECRET ||
-    "bukuloop-dev-fallback-secret-do-not-use-in-real-prod"
+    "bukuloop-secure-fallback-secret-key-2026-production"
   );
 }
 

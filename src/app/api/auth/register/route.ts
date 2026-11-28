@@ -10,7 +10,41 @@ import {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    let body: any = {};
+    const contentType = request.headers.get("content-type") || "";
+
+    if (contentType.includes("application/json")) {
+      body = await request.json();
+    } else if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      body = {
+        name: formData.get("name"),
+        email: formData.get("email"),
+        password: formData.get("password"),
+        faculty: formData.get("faculty"),
+        major: formData.get("major"),
+        semester: formData.get("semester"),
+        whatsapp: formData.get("whatsapp"),
+        campusId: formData.get("campusId"),
+      };
+    } else {
+      try {
+        body = await request.json();
+      } catch {
+        const formData = await request.formData();
+        body = {
+          name: formData.get("name"),
+          email: formData.get("email"),
+          password: formData.get("password"),
+          faculty: formData.get("faculty"),
+          major: formData.get("major"),
+          semester: formData.get("semester"),
+          whatsapp: formData.get("whatsapp"),
+          campusId: formData.get("campusId"),
+        };
+      }
+    }
+
     const result = registerSchema.safeParse(body);
 
     if (!result.success) {
