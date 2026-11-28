@@ -6,6 +6,7 @@ import {
   extractCampusDomain,
   inferCampusNameFromDomain,
   setSessionCookie,
+  normalizeWhatsApp,
 } from "@/lib/auth";
 
 export async function POST(request: Request) {
@@ -105,7 +106,7 @@ export async function POST(request: Request) {
         faculty,
         major,
         semester,
-        whatsapp: whatsapp || null,
+        whatsapp: normalizeWhatsApp(whatsapp),
         isVerified: true, // Email domain validation automatically verifies user campus status
         campusId: campus.id,
       },

@@ -2,12 +2,12 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, normalizeWhatsApp } from "@/lib/auth";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SafeImage } from "@/components/SafeImage";
 import { formatRupiah } from "@/lib/constants";
-import { MapPin, CheckCircle2, ArrowLeft } from "lucide-react";
+import { MapPin, CheckCircle2, ArrowLeft, MessageCircle, Mail } from "lucide-react";
 import { TransactionActions } from "@/components/TransactionActions";
 
 interface TransactionDetailPageProps {
@@ -31,10 +31,10 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
         },
       },
       buyer: {
-        select: { id: true, name: true, email: true, faculty: true, major: true, isVerified: true },
+        select: { id: true, name: true, email: true, faculty: true, major: true, whatsapp: true, isVerified: true },
       },
       seller: {
-        select: { id: true, name: true, email: true, faculty: true, major: true, isVerified: true },
+        select: { id: true, name: true, email: true, faculty: true, major: true, whatsapp: true, isVerified: true },
       },
       codPoint: true,
     },
@@ -56,6 +56,16 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
     transaction.listing.images.find((img) => img.angle === "FRONT")?.url ||
     transaction.listing.images[0]?.url ||
     "";
+
+  const normWa = normalizeWhatsApp(otherUser.whatsapp);
+
+  const pesanTemplate = isBuyer
+    ? `Halo ${otherUser.name}, saya ${user.name} pembeli '${transaction.listing.title}' di BukuLoop. Saya ingin konfirmasi jadwal COD di ${transaction.codPoint.name}.`
+    : `Halo ${otherUser.name}, saya ${user.name} penjual '${transaction.listing.title}' di BukuLoop. Terkait transaksi COD di ${transaction.codPoint.name}, apakah jadwalnya sudah sesuai?`;
+
+  const waHref = normWa
+    ? `https://wa.me/${normWa}?text=${encodeURIComponent(pesanTemplate)}`
+    : null;
 
   return (
     <div className="space-y-6 w-full">
@@ -205,8 +215,38 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
                   <p className="text-[11px] text-stone-500">
                     {otherUser.faculty} • {otherUser.email}
                   </p>
+                  {otherUser.whatsapp && (
+                    <p className="text-[11px] font-mono text-emerald-700 font-bold mt-0.5">
+                      WA: {otherUser.whatsapp}
+                    </p>
+                  )}
                 </div>
               </div>
+
+              {waHref ? (
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 text-center"
+                >
+                  <MessageCircle className="w-4 h-4 fill-white text-emerald-600" />
+                  Chat via WhatsApp
+                </a>
+              ) : (
+                <div className="space-y-1.5 pt-1">
+                  <p className="text-[11px] text-stone-500 italic">
+                    Nomor WhatsApp belum ditambahkan oleh pengguna ini.
+                  </p>
+                  <a
+                    href={`mailto:${otherUser.email}?subject=Konfirmasi%20COD%20BukuLoop%20-%20${encodeURIComponent(transaction.listing.title)}`}
+                    className="w-full py-2 px-4 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 text-center"
+                  >
+                    <Mail className="w-4 h-4" />
+                    Kirim Email
+                  </a>
+                </div>
+              )}
 
               <div className="pt-2 border-t border-stone-200 text-[11px] text-stone-600">
                 Peranmu dalam transaksi ini: <strong className="text-stone-900">{isBuyer ? "👑 Pembeli" : "📦 Penjual"}</strong>

@@ -28,6 +28,20 @@ export function isValidIndonesianAcademicEmail(email: string): boolean {
   return /^[^\s@]+@([a-z0-9-]+\.)+ac\.id$/i.test(email.trim());
 }
 
+export function normalizeWhatsApp(phone?: string | null): string | null {
+  if (!phone) return null;
+  let cleaned = phone.replace(/[^\d+]/g, "").trim();
+  if (!cleaned) return null;
+  if (cleaned.startsWith("+")) {
+    cleaned = cleaned.substring(1);
+  }
+  if (cleaned.startsWith("08")) {
+    cleaned = "628" + cleaned.substring(2);
+  } else if (cleaned.startsWith("8")) {
+    cleaned = "62" + cleaned;
+  }
+  return cleaned;
+}
 export function extractCampusDomain(email: string): string {
   const domainPart = email.trim().toLowerCase().split("@")[1] ?? "";
   const parts = domainPart.split(".");
