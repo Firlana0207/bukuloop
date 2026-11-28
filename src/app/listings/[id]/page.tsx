@@ -28,7 +28,14 @@ async function ListingDetailContent({ params }: ListingDetailPageProps) {
           isVerified: true,
         },
       },
-      campus: true,
+      campus: {
+        include: {
+          codPoints: {
+            where: { isActive: true },
+            orderBy: { name: "asc" },
+          },
+        },
+      },
       codPoint: true,
       images: {
         orderBy: { sortOrder: "asc" },

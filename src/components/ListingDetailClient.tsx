@@ -19,6 +19,8 @@ import {
   ChevronRight,
   AlertCircle,
   Loader2,
+  Calendar,
+  Clock,
 } from "lucide-react";
 
 interface ListingDetailClientProps {
@@ -31,6 +33,14 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Form states for COD checkout
+  const [selectedCodPointId, setSelectedCodPointId] = useState<string>(listing.codPointId || "");
+  const [scheduledDate, setScheduledDate] = useState<string>(
+    new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  );
+  const [scheduledTime, setScheduledTime] = useState<string>("14:00");
+  const [meetingNotes, setMeetingNotes] = useState<string>("");
 
   const images = listing.images && listing.images.length > 0 ? listing.images : [
     { id: "1", url: "", angle: "FRONT" },
@@ -47,11 +57,19 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
   const isOwner = currentUser?.id === listing.sellerId;
   const isAvailable = listing.status === "AVAILABLE";
 
+  const campusCodPoints = listing.campus?.codPoints || [listing.codPoint];
+
   const handleCheckout = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
 
     try {
+      const combinedDateTime = new Date(`${scheduledDate}T${scheduledTime}:00`);
+      if (isNaN(combinedDateTime.getTime())) {
+        setErrorMessage("Format tanggal & jam ketemuan COD tidak valid.");
+        return;
+      }
+
       const res = await fetch("/api/transactions", {
         method: "POST",
         headers: {
@@ -59,9 +77,9 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
         },
         body: JSON.stringify({
           listingId: listing.id,
-          codPointId: listing.codPointId,
-          scheduledAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-          meetingNotes: "Jadwal temu COD kampus.",
+          codPointId: selectedCodPointId || listing.codPointId,
+          scheduledAt: combinedDateTime.toISOString(),
+          meetingNotes: meetingNotes.trim() || "Jadwal temu COD kampus.",
         }),
       });
 
@@ -220,21 +238,6 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
               </div>
             </div>
 
-            <div className="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-200 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-900 uppercase tracking-wider">
-                <MapPin className="w-4 h-4 text-emerald-600" />
-                Titik COD Aman Kampus ({listing.campus.shortName})
-              </div>
-              <p className="text-xs font-bold text-stone-900">
-                {listing.codPoint.name}
-              </p>
-              {listing.codPoint.area && (
-                <p className="text-[11px] text-stone-600">
-                  Area: {listing.codPoint.area}
-                </p>
-              )}
-            </div>
-
             <div className="flex items-center justify-between p-4 rounded-2xl bg-stone-50 border border-stone-200">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-sm border border-emerald-300">
@@ -270,7 +273,75 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
                   Barang Telah Terjual / Proses COD
                 </div>
               ) : currentUser ? (
-                <form onSubmit={handleCheckout}>
+                <form onSubmit={handleCheckout} className="space-y-4">
+                  <div className="space-y-3 bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-emerald-600" />
+                      Pengaturan Jadwal & Titik COD Kampus
+                    </h3>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-bold text-stone-700">
+                        Pilih Titik Lokasi COD di {listing.campus.shortName}:
+                      </label>
+                      <select
+                        value={selectedCodPointId}
+                        onChange={(e) => setSelectedCodPointId(e.target.value)}
+                        required
+                        className="w-full px-3 py-2.5 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      >
+                        {campusCodPoints.map((cp: any) => (
+                          <option key={cp.id} value={cp.id}>
+                            {cp.name} {cp.id === listing.codPointId ? "(Default Penjual)" : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-bold text-stone-700 flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+                          Tanggal Ketemuan:
+                        </label>
+                        <input
+                          type="date"
+                          value={scheduledDate}
+                          onChange={(e) => setScheduledDate(e.target.value)}
+                          required
+                          className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-bold text-stone-700 flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                          Jam Ketemuan (WIB):
+                        </label>
+                        <input
+                          type="time"
+                          value={scheduledTime}
+                          onChange={(e) => setScheduledTime(e.target.value)}
+                          required
+                          className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-bold text-stone-700">
+                        Catatan Pertemuan (Opsional):
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Contoh: Mohon tunggu di depan lobi utama ya kak."
+                        value={meetingNotes}
+                        onChange={(e) => setMeetingNotes(e.target.value)}
+                        className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                    </div>
+                  </div>
+
                   <button
                     type="submit"
                     disabled={isPending}

@@ -7,7 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SafeImage } from "@/components/SafeImage";
 import { formatRupiah } from "@/lib/constants";
-import { MapPin, CheckCircle2, ArrowLeft, MessageCircle, Mail } from "lucide-react";
+import { MapPin, CheckCircle2, ArrowLeft, MessageCircle, Mail, Calendar, Clock } from "lucide-react";
 import { TransactionActions } from "@/components/TransactionActions";
 
 interface TransactionDetailPageProps {
@@ -59,9 +59,18 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
 
   const normWa = normalizeWhatsApp(otherUser.whatsapp);
 
+  // Format scheduledAt in Indonesian with WIB timezone
+  const formattedSchedule = new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date(transaction.scheduledAt));
+
+  const codLocationName = transaction.codPoint.name;
+
   const pesanTemplate = isBuyer
-    ? `Halo ${otherUser.name}, saya ${user.name} pembeli '${transaction.listing.title}' di BukuLoop. Saya ingin konfirmasi jadwal COD di ${transaction.codPoint.name}.`
-    : `Halo ${otherUser.name}, saya ${user.name} penjual '${transaction.listing.title}' di BukuLoop. Terkait transaksi COD di ${transaction.codPoint.name}, apakah jadwalnya sudah sesuai?`;
+    ? `Halo ${otherUser.name}, saya ${user.name} pembeli '${transaction.listing.title}' di BukuLoop. Saya mengajukan jadwal COD pada ${formattedSchedule} WIB di ${codLocationName}. Mohon konfirmasinya ya.`
+    : `Halo ${otherUser.name}, saya ${user.name} penjual '${transaction.listing.title}' di BukuLoop. Terkait transaksi COD untuk '${transaction.listing.title}' di ${codLocationName} pada ${formattedSchedule} WIB, apakah jadwalnya sudah sesuai?`;
 
   const waHref = normWa
     ? `https://wa.me/${normWa}?text=${encodeURIComponent(pesanTemplate)}`
@@ -183,17 +192,34 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
               </div>
             </div>
 
-            <div className="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-200 space-y-2 text-xs">
+            <div className="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-200 space-y-3 text-xs">
               <div className="flex items-center gap-2 font-bold text-emerald-900">
                 <MapPin className="w-4 h-4 text-emerald-600" />
                 Lokasi Titik COD Kampus
               </div>
-              <p className="font-bold text-stone-900">
-                {transaction.codPoint.name}
-              </p>
-              {transaction.codPoint.area && (
-                <p className="text-stone-600">Area: {transaction.codPoint.area}</p>
-              )}
+              <div>
+                <p className="font-bold text-stone-900 text-sm">
+                  {codLocationName}
+                </p>
+                {transaction.codPoint.area && (
+                  <p className="text-stone-600 mt-0.5">Area: {transaction.codPoint.area}</p>
+                )}
+              </div>
+
+              <div className="pt-2.5 border-t border-emerald-200/80 space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-emerald-900">
+                  <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+                  Hari & Jam Ketemuan (WIB):
+                </div>
+                <p className="font-black text-stone-900 text-xs">
+                  {formattedSchedule} WIB
+                </p>
+                {transaction.meetingNotes && (
+                  <p className="text-stone-600 text-[11px] italic mt-1">
+                    Catatan: &ldquo;{transaction.meetingNotes}&rdquo;
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
