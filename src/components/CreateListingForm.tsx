@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ImageUploadPreset } from "@/components/ImageUploadPreset";
 import { CATEGORIES, CONDITIONS } from "@/lib/constants";
-import { Sparkles, AlertCircle } from "lucide-react";
+import { Sparkles, AlertCircle, QrCode, Upload, Trash2 } from "lucide-react";
 
 interface CampusData {
   id: string;
@@ -37,6 +37,7 @@ export function CreateListingForm() {
     campusId: "",
     codPointId: "",
     isHighlighted: false,
+    qrisImage: "",
     images: {
       FRONT: "/images/presets/ekonomi-front.svg",
       BACK_SPINE: "/images/presets/ekonomi-back.svg",
@@ -79,6 +80,51 @@ export function CreateListingForm() {
     }));
   };
 
+  const handleQrisUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setErrorMsg("File QRIS harus berupa gambar (PNG, JPG, WEBP).");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 450;
+        const MAX_HEIGHT = 450;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx?.drawImage(img, 0, 0, width, height);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        setFormData((prev) => ({ ...prev, qrisImage: dataUrl }));
+        setErrorMsg(null);
+      };
+      img.src = event.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -90,6 +136,7 @@ export function CreateListingForm() {
         semester: Number(formData.semester),
         originalPrice: Number(formData.originalPrice),
         price: Number(formData.price),
+        qrisImage: formData.qrisImage || null,
         images: [
           { url: formData.images.FRONT, angle: "FRONT", sortOrder: 1 },
           { url: formData.images.BACK_SPINE, angle: "BACK_SPINE", sortOrder: 2 },
@@ -313,7 +360,63 @@ export function CreateListingForm() {
 
         <div className="space-y-4 pt-6 border-t border-stone-100">
           <h3 className="text-sm font-extrabold text-stone-900 uppercase tracking-wider">
-            3. Lokasi Kampus & Titik COD Aman
+            3. Metode Pembayaran QRIS Penjual (Opsional)
+          </h3>
+          <p className="text-xs text-stone-500">
+            Unggah QRIS pribadimu (GoPay, BCA, OVO, Dana, dll) agar pembeli dapat membayar non-tunai saat COD. Jika dikosongkan, pembeli hanya bisa membayar Tunai.
+          </p>
+
+          <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200 flex flex-col sm:flex-row items-center gap-6">
+            {formData.qrisImage ? (
+              <div className="relative w-32 h-32 rounded-xl bg-white border border-stone-300 overflow-hidden shrink-0 shadow-xs">
+                <img src={formData.qrisImage} alt="QRIS Preview" className="w-full h-full object-contain p-1" />
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, qrisImage: "" })}
+                  className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-lg shadow hover:bg-red-700"
+                  title="Hapus QRIS"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="w-32 h-32 rounded-xl bg-stone-100 border border-dashed border-stone-300 flex flex-col items-center justify-center text-stone-400 shrink-0">
+                <QrCode className="w-8 h-8 mb-1" />
+                <span className="text-[10px] font-bold">Belum Ada QRIS</span>
+              </div>
+            )}
+
+            <div className="flex-1 space-y-2 w-full">
+              <label className="block text-xs font-bold text-stone-700">
+                Pilih File Gambar QRIS (*.png, *.jpg, *.webp)
+              </label>
+              <div className="flex items-center gap-2">
+                <label className="cursor-pointer px-4 py-2.5 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-xl font-bold text-xs shadow-xs transition-all flex items-center gap-2">
+                  <Upload className="w-4 h-4 text-emerald-600" />
+                  <span>Unggah & Kompres QRIS</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleQrisUpload}
+                    className="hidden"
+                  />
+                </label>
+                {formData.qrisImage && (
+                  <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                    ✓ QRIS Siap Digunakan
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-stone-400">
+                Otomatis dikompres ke ukuran optimal di bawah ~60 KB.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4 pt-6 border-t border-stone-100">
+          <h3 className="text-sm font-extrabold text-stone-900 uppercase tracking-wider">
+            4. Lokasi Kampus & Titik COD Aman
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -373,7 +476,7 @@ export function CreateListingForm() {
 
         <div className="space-y-4 pt-6 border-t border-stone-100">
           <h3 className="text-sm font-extrabold text-stone-900 uppercase tracking-wider">
-            4. Tiga (3) Sudut Foto Wajib Kondisi Fisik
+            5. Tiga (3) Sudut Foto Wajib Kondisi Fisik
           </h3>
           <p className="text-xs text-stone-500">
             BukuLoop mewajibkan 3 foto agar pembeli dapat melihat sampul depan, punggung/belakang, dan halaman dalam.

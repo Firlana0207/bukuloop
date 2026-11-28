@@ -21,6 +21,8 @@ import {
   Loader2,
   Calendar,
   Clock,
+  Banknote,
+  QrCode,
 } from "lucide-react";
 
 interface ListingDetailClientProps {
@@ -36,6 +38,7 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
 
   // Form states for COD checkout
   const [selectedCodPointId, setSelectedCodPointId] = useState<string>(listing.codPointId || "");
+  const [paymentMethod, setPaymentMethod] = useState<string>("CASH");
   const [scheduledDate, setScheduledDate] = useState<string>(
     new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
   );
@@ -58,6 +61,7 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
   const isAvailable = listing.status === "AVAILABLE";
 
   const campusCodPoints = listing.campus?.codPoints || [listing.codPoint];
+  const hasQris = Boolean(listing.qrisImage);
 
   const handleCheckout = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -79,6 +83,7 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
           listingId: listing.id,
           codPointId: selectedCodPointId || listing.codPointId,
           scheduledAt: combinedDateTime.toISOString(),
+          paymentMethod,
           meetingNotes: meetingNotes.trim() || "Jadwal temu COD kampus.",
         }),
       });
@@ -325,6 +330,52 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
                           required
                           className="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                         />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 pt-1">
+                      <label className="block text-[11px] font-bold text-stone-700">
+                        Metode Pembayaran:
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMethod("CASH")}
+                          className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
+                            paymentMethod === "CASH"
+                              ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                              : "bg-white text-stone-800 border-stone-300 hover:border-stone-400"
+                          }`}
+                        >
+                          <div className="flex items-center gap-1.5 font-bold text-xs">
+                            <Banknote className="w-4 h-4" />
+                            Tunai saat COD
+                          </div>
+                          <span className={`text-[10px] mt-1 ${paymentMethod === "CASH" ? "text-emerald-100" : "text-stone-500"}`}>
+                            Bayar tunai pas saat ketemu di titik COD.
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={!hasQris}
+                          onClick={() => hasQris && setPaymentMethod("QRIS")}
+                          className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
+                            !hasQris
+                              ? "bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed opacity-60"
+                              : paymentMethod === "QRIS"
+                              ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                              : "bg-white text-stone-800 border-stone-300 hover:border-stone-400"
+                          }`}
+                        >
+                          <div className="flex items-center gap-1.5 font-bold text-xs">
+                            <QrCode className="w-4 h-4" />
+                            QRIS Peer-to-Peer
+                          </div>
+                          <span className={`text-[10px] mt-1 ${paymentMethod === "QRIS" ? "text-emerald-100" : "text-stone-500"}`}>
+                            {hasQris ? "Scan QRIS penjual saat ketemu." : "Penjual hanya menerima tunai."}
+                          </span>
+                        </button>
                       </div>
                     </div>
 

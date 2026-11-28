@@ -142,6 +142,7 @@ export async function POST(request: Request) {
       campusId,
       codPointId,
       isHighlighted,
+      qrisImage,
       images,
     } = result.data;
 
@@ -170,6 +171,7 @@ export async function POST(request: Request) {
         price,
         originalPrice,
         isHighlighted: !!isHighlighted,
+        qrisImage: qrisImage || null,
         sellerId: user.id,
         campusId,
         codPointId,

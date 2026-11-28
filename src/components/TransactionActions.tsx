@@ -2,11 +2,13 @@
 
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
 
 interface TransactionActionsProps {
   transactionId: string;
   status: string;
+  paymentMethod: string;
+  paymentStatus: string;
   isBuyer: boolean;
   isSeller: boolean;
 }
@@ -14,6 +16,8 @@ interface TransactionActionsProps {
 export function TransactionActions({
   transactionId,
   status,
+  paymentMethod,
+  paymentStatus,
   isBuyer,
   isSeller,
 }: TransactionActionsProps) {
@@ -84,19 +88,57 @@ export function TransactionActions({
 
       {status === "SCHEDULED" && (
         <>
-          {isBuyer ? (
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => handleAction("COMPLETE")}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-              Konfirmasi Selesai & Berhasil (COMPLETED)
-            </button>
-          ) : (
-            <div className="p-3.5 bg-amber-50 text-amber-900 text-xs font-bold rounded-xl border border-amber-200 text-center">
-              🤝 Jadwal COD disetujui. Menunggu pembeli mengonfirmasi serah terima barang.
+          {isBuyer && (
+            <>
+              {paymentMethod === "QRIS" && paymentStatus === "UNPAID" ? (
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => handleAction("MARK_PAID")}
+                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <CheckCircle2 className="w-4 h-4" />
+                  Saya Sudah Transfer via QRIS
+                </button>
+              ) : paymentStatus === "PENDING_VERIFICATION" ? (
+                <div className="p-3.5 bg-blue-50 text-blue-900 text-xs font-bold rounded-xl border border-blue-200 text-center space-y-1">
+                  <p>⏳ Konfirmasi transfer terkirim.</p>
+                  <p className="text-[11px] font-normal text-blue-700">Menunggu penjual mengecek saldo masuk & menyelesaikan transaksi.</p>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => handleAction("COMPLETE")}
+                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                  Konfirmasi Selesai & Berhasil (COMPLETED)
+                </button>
+              )}
+            </>
+          )}
+
+          {isSeller && (
+            <div className="space-y-3">
+              {paymentStatus === "PENDING_VERIFICATION" && (
+                <div className="p-3.5 bg-amber-50 text-amber-900 text-xs font-bold rounded-xl border border-amber-300 space-y-1 animate-pulse">
+                  <p>🔔 Pembeli menandai sudah transfer via QRIS!</p>
+                  <p className="text-[11px] font-normal text-amber-800">Cek mutasi rekening/e-wallet masuk sebelum konfirmasi.</p>
+                </div>
+              )}
+
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => handleAction("MARK_PAID")}
+                className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                <CheckCircle2 className="w-4 h-4" />
+                Konfirmasi Sudah Bayar & Selesaikan Transaksi
+              </button>
             </div>
           )}
         </>

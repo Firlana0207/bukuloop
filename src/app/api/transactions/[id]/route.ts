@@ -38,6 +38,7 @@ export async function PATCH(
       let mappedAction = "ACCEPT";
       if (rawAction === "COMPLETE") mappedAction = "COMPLETE";
       else if (rawAction === "CANCEL") mappedAction = "CANCEL";
+      else if (rawAction === "MARK_PAID") mappedAction = "MARK_PAID";
       else if (rawAction === "SCHEDULE" || rawAction === "ACCEPT") mappedAction = "ACCEPT";
 
       body = {
@@ -53,6 +54,7 @@ export async function PATCH(
         let mappedAction = "ACCEPT";
         if (rawAction === "COMPLETE") mappedAction = "COMPLETE";
         else if (rawAction === "CANCEL") mappedAction = "CANCEL";
+        else if (rawAction === "MARK_PAID") mappedAction = "MARK_PAID";
         else if (rawAction === "SCHEDULE" || rawAction === "ACCEPT") mappedAction = "ACCEPT";
 
         body = {
@@ -152,10 +154,51 @@ export async function PATCH(
       });
     }
 
-    if (action === "COMPLETE") {
-      if (!isBuyer) {
+    if (action === "MARK_PAID") {
+      if (!isBuyer && !isSeller) {
         return NextResponse.json(
-          { message: "Hanya pembeli yang dapat mengonfirmasi serah terima barang." },
+          { message: "Tidak berwenang memperbarui status pembayaran." },
+          { status: 403 }
+        );
+      }
+
+      const nextPaymentStatus = isBuyer ? "PENDING_VERIFICATION" : "PAID";
+      const [updated] = await prisma.$transaction([
+        prisma.transaction.update({
+          where: { id },
+          data: {
+            paymentStatus: nextPaymentStatus,
+            ...(isSeller
+              ? {
+                  status: "COMPLETED",
+                  completedAt: new Date(),
+                }
+              : {}),
+          },
+          include: { listing: true, codPoint: true, buyer: true, seller: true },
+        }),
+        ...(isSeller
+          ? [
+              prisma.listing.update({
+                where: { id: transaction.listingId },
+                data: { status: "SOLD" },
+              }),
+            ]
+          : []),
+      ]);
+
+      return NextResponse.json({
+        message: isBuyer
+          ? "Status pembayaran ditandai sudah dibayar. Menunggu verifikasi penjual."
+          : "Pembayaran telah diverifikasi dan transaksi berhasil diselesaikan!",
+        transaction: updated,
+      });
+    }
+
+    if (action === "COMPLETE") {
+      if (!isBuyer && !isSeller) {
+        return NextResponse.json(
+          { message: "Hanya pembeli atau penjual yang dapat menyelesaikan transaksi." },
           { status: 403 }
         );
       }
@@ -172,6 +215,7 @@ export async function PATCH(
           where: { id },
           data: {
             status: "COMPLETED",
+            paymentStatus: "PAID",
             completedAt: new Date(),
           },
           include: { listing: true, codPoint: true, buyer: true, seller: true },

@@ -63,6 +63,7 @@ export const createListingSchema = z
     campusId: z.string().min(1, "Pilih kampus"),
     codPointId: z.string().min(1, "Pilih titik COD kampus"),
     isHighlighted: z.boolean().optional().default(false),
+    qrisImage: z.string().optional().nullable().or(z.literal("")),
     images: z.object({
       FRONT: z.string().min(1, "Foto sampul depan wajib diunggah"),
       BACK_SPINE: z.string().min(1, "Foto tampak belakang/punggung wajib diunggah"),
@@ -78,11 +79,12 @@ export const createTransactionSchema = z.object({
   listingId: z.string().min(1, "Listing wajib dipilih"),
   codPointId: z.string().min(1, "Titik COD wajib dipilih"),
   scheduledAt: z.string().min(1, "Jadwal temu COD wajib diisi"),
+  paymentMethod: z.enum(["CASH", "QRIS"]).optional().default("CASH"),
   meetingNotes: z.string().trim().max(300).optional().or(z.literal("")),
 });
 
 export const updateTransactionSchema = z.object({
-  action: z.enum(["ACCEPT", "REJECT", "COMPLETE", "CANCEL"]),
+  action: z.enum(["ACCEPT", "REJECT", "COMPLETE", "CANCEL", "MARK_PAID"]),
   cancelReason: z.string().trim().max(250).optional().or(z.literal("")),
 });
 

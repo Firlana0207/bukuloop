@@ -7,7 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SafeImage } from "@/components/SafeImage";
 import { formatRupiah } from "@/lib/constants";
-import { MapPin, CheckCircle2, ArrowLeft, MessageCircle, Mail, Calendar, Clock } from "lucide-react";
+import { MapPin, CheckCircle2, ArrowLeft, MessageCircle, Mail, Calendar, Clock, Banknote, QrCode } from "lucide-react";
 import { TransactionActions } from "@/components/TransactionActions";
 
 interface TransactionDetailPageProps {
@@ -59,7 +59,6 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
 
   const normWa = normalizeWhatsApp(otherUser.whatsapp);
 
-  // Format scheduledAt in Indonesian with WIB timezone
   const formattedSchedule = new Intl.DateTimeFormat("id-ID", {
     dateStyle: "full",
     timeStyle: "short",
@@ -75,6 +74,20 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
   const waHref = normWa
     ? `https://wa.me/${normWa}?text=${encodeURIComponent(pesanTemplate)}`
     : null;
+
+  const paymentMethodLabel = transaction.paymentMethod === "QRIS" ? "QRIS Peer-to-Peer" : "Tunai saat COD";
+
+  const paymentStatusConfig =
+    transaction.paymentStatus === "PAID"
+      ? { label: "Sudah Bayar", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200" }
+      : transaction.paymentStatus === "PENDING_VERIFICATION"
+      ? { label: "Menunggu Verifikasi Penjual", badgeClass: "bg-blue-100 text-blue-900 border-blue-200" }
+      : { label: "Menunggu Pembayaran", badgeClass: "bg-amber-100 text-amber-900 border-amber-200" };
+
+  const showQrisScan =
+    transaction.paymentMethod === "QRIS" &&
+    transaction.status === "SCHEDULED" &&
+    transaction.listing.qrisImage;
 
   return (
     <div className="space-y-6 w-full">
@@ -113,9 +126,9 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
             </div>
           </div>
 
-          <div className="shrink-0">
+          <div className="flex flex-col sm:items-end gap-2 shrink-0">
             <span
-              className={`inline-block px-4 py-2 rounded-2xl text-xs font-black uppercase tracking-wider ${
+              className={`inline-block px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider ${
                 transaction.status === "COMPLETED"
                   ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
                   : transaction.status === "SCHEDULED"
@@ -127,8 +140,49 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
             >
               Status: {transaction.status}
             </span>
+
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-stone-100 text-stone-700 border border-stone-200 flex items-center gap-1">
+                {transaction.paymentMethod === "QRIS" ? <QrCode className="w-3 h-3 text-emerald-600" /> : <Banknote className="w-3 h-3 text-emerald-600" />}
+                {paymentMethodLabel}
+              </span>
+              <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${paymentStatusConfig.badgeClass}`}>
+                {paymentStatusConfig.label}
+              </span>
+            </div>
           </div>
         </div>
+
+        {/* QRIS Scan Box if QRIS method and SCHEDULED */}
+        {showQrisScan && (
+          <div className="bg-emerald-50 rounded-3xl p-6 border border-emerald-300 space-y-4 shadow-sm">
+            <div className="flex items-center gap-2 text-emerald-900 font-black text-sm">
+              <QrCode className="w-5 h-5 text-emerald-600" />
+              Scan QRIS Peer-to-Peer Penjual ({otherUser.name})
+            </div>
+            <p className="text-xs text-stone-600">
+              Nominal pasti yang harus dibayar sesuai total transaksi: <strong className="text-stone-900">{formatRupiah(transaction.totalAmount)}</strong>
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center gap-6 bg-white p-4 rounded-2xl border border-emerald-200">
+              <div className="w-48 h-48 rounded-2xl bg-stone-50 border border-stone-200 overflow-hidden shrink-0 shadow-xs p-2">
+                <img
+                  src={transaction.listing.qrisImage || ""}
+                  alt="QRIS Penjual"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="space-y-2 text-xs text-stone-700 flex-1">
+                <p className="font-bold text-stone-900 text-sm">Instruksi Pembayaran QRIS:</p>
+                <ul className="list-disc pl-4 space-y-1 text-stone-600">
+                  <li>Lakukan scan QRIS di atas hanya <strong>setelah bertemu penjual</strong> dan mengecek fisik barang di titik COD kampus.</li>
+                  <li>Transfer sesuai nominal total: <strong className="text-emerald-700 font-black">{formatRupiah(transaction.totalAmount)}</strong>.</li>
+                  <li>Setelah transfer berhasil, pembeli menekan tombol <strong>&quot;Saya Sudah Transfer&quot;</strong> di bawah agar penjual dapat memverifikasi mutasi.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-700">
@@ -282,6 +336,8 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
             <TransactionActions
               transactionId={transaction.id}
               status={transaction.status}
+              paymentMethod={transaction.paymentMethod}
+              paymentStatus={transaction.paymentStatus}
               isBuyer={isBuyer}
               isSeller={isSeller}
             />

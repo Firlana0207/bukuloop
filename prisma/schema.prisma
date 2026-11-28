@@ -69,6 +69,7 @@ model Listing {
   condition      String          // SEPERTI_BARU | MULUS_MINIM_CORETAN | LAYAK_PAKAI
   price          Int
   originalPrice  Int
+  qrisImage      String?         @db.Text
   isHighlighted  Boolean         @default(false)
   status         String          @default("AVAILABLE") // AVAILABLE | RESERVED | SOLD
   sellerId       String
@@ -116,6 +117,8 @@ model Transaction {
   itemPrice    Int
   platformFee  Int       @default(3000)
   totalAmount  Int
+  paymentMethod String   @default("CASH") // CASH | QRIS
+  paymentStatus String   @default("UNPAID") // UNPAID | PENDING_VERIFICATION | PAID
   status       String    @default("PENDING_CONFIRMATION") // PENDING_CONFIRMATION | SCHEDULED | COMPLETED | CANCELLED
   cancelReason String?
   completedAt  DateTime?
