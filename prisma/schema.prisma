@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Campus {
+  id               String            @id @default(cuid())
+  name             String
+  shortName        String
+  emailDomain      String            @unique
+  city             String
+  createdAt        DateTime          @default(now())
+  users            User[]
+  codPoints        CodPoint[]
+  listings         Listing[]
+  wishlistRequests WishlistRequest[]
+  promoBanners     PromoBanner[]
+}
+
+model User {
+  id                 String            @id @default(cuid())
+  name               String
+  email              String            @unique
+  passwordHash       String
+  faculty            String
+  major              String
+  semester           Int               @default(1)
+  whatsapp           String?
+  isVerified         Boolean           @default(false)
+  demoRole           String?
+  campusId           String
+  campus             Campus            @relation(fields: [campusId], references: [id])
+  listings           Listing[]
+  buyerTransactions  Transaction[]     @relation("BuyerTransactions")
+  sellerTransactions Transaction[]     @relation("SellerTransactions")
+  wishlistRequests   WishlistRequest[]
+  wishlistOffers     WishlistOffer[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+model CodPoint {
+  id           String        @id @default(cuid())
+  name         String
+  area         String
+  openHours    String
+  notes        String
+  isActive     Boolean       @default(true)
+  campusId     String
+  campus       Campus        @relation(fields: [campusId], references: [id])
+  listings     Listing[]
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+}
+
+model Listing {
+  id             String          @id @default(cuid())
+  title          String
+  description    String
+  category       String          // BUKU_TEKS | MODUL_DIKTAT | ALAT_PRAKTIKUM | ELEKTRONIK_KULIAH
+  courseCode     String
+  courseName     String
+  faculty        String
+  semester       Int
+  condition      String          // SEPERTI_BARU | MULUS_MINIM_CORETAN | LAYAK_PAKAI
+  price          Int
+  originalPrice  Int
+  isHighlighted  Boolean         @default(false)
+  status         String          @default("AVAILABLE") // AVAILABLE | RESERVED | SOLD
+  sellerId       String
+  seller         User            @relation(fields: [sellerId], references: [id])
+  campusId       String
+  campus         Campus          @relation(fields: [campusId], references: [id])
+  codPointId     String
+  codPoint       CodPoint        @relation(fields: [codPointId], references: [id])
+  images         ListingImage[]
+  transactions   Transaction[]
+  wishlistOffers WishlistOffer[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([courseCode])
+  @@index([campusId])
+  @@index([semester])
+  @@index([status])
+}
+
+model ListingImage {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  angle     String   // FRONT | BACK_SPINE | INSIDE_PAGES
+  url       String
+  sortOrder Int
+  createdAt DateTime @default(now())
+
+  @@unique([listingId, angle])
+}
+
+model Transaction {
+  id           String    @id @default(cuid())
+  listingId    String
+  listing      Listing   @relation(fields: [listingId], references: [id])
+  buyerId      String
+  buyer        User      @relation("BuyerTransactions", fields: [buyerId], references: [id])
+  sellerId     String
+  seller       User      @relation("SellerTransactions", fields: [sellerId], references: [id])
+  codPointId   String
+  codPoint     CodPoint  @relation(fields: [codPointId], references: [id])
+  scheduledAt  DateTime
+  meetingNotes String?
+  itemPrice    Int
+  platformFee  Int       @default(3000)
+  totalAmount  Int
+  status       String    @default("PENDING_CONFIRMATION") // PENDING_CONFIRMATION | SCHEDULED | COMPLETED | CANCELLED
+  cancelReason String?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([status])
+}
+
+model WishlistRequest {
+  id               String          @id @default(cuid())
+  requesterId      String
+  requester        User            @relation(fields: [requesterId], references: [id])
+  campusId         String
+  campus           Campus          @relation(fields: [campusId], references: [id])
+  title            String
+  courseCode       String
+  courseName       String
+  semester         Int
+  maxBudget        Int
+  preferredCodArea String
+  notes            String?
+  status           String          @default("OPEN") // OPEN | FULFILLED | CLOSED
+  offers           WishlistOffer[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([courseCode])
+  @@index([status])
+}
+
+model WishlistOffer {
+  id                String          @id @default(cuid())
+  wishlistRequestId String
+  wishlistRequest   WishlistRequest @relation(fields: [wishlistRequestId], references: [id], onDelete: Cascade)
+  listingId         String
+  listing           Listing         @relation(fields: [listingId], references: [id])
+  sellerId          String
+  seller            User            @relation(fields: [sellerId], references: [id])
+  offeredPrice      Int
+  message           String
+  status            String          @default("PENDING") // PENDING | ACCEPTED | DECLINED
+  createdAt         DateTime        @default(now())
+
+  @@unique([wishlistRequestId, listingId])
+}
+
+model PromoBanner {
+  id          String   @id @default(cuid())
+  partnerName String
+  title       String
+  subtitle    String
+  badgeText   String
+  promoCode   String
+  ctaLabel    String
+  targetUrl   String
+  campusId    String?
+  campus      Campus?  @relation(fields: [campusId], references: [id])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}

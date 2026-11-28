@@ -1,0 +1,253 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { SafeImage } from "@/components/SafeImage";
+import {
+  formatRupiah,
+  calcSavingsPercent,
+  getConditionMeta,
+  getCategoryLabel,
+} from "@/lib/constants";
+import {
+  MapPin,
+  Sparkles,
+  ArrowLeft,
+  CheckCircle2,
+  ChevronRight,
+} from "lucide-react";
+
+interface ListingDetailClientProps {
+  listing: any;
+  currentUser: any;
+}
+
+export function ListingDetailClient({ listing, currentUser }: ListingDetailClientProps) {
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  const images = listing.images && listing.images.length > 0 ? listing.images : [
+    { id: "1", url: "", angle: "FRONT" },
+    { id: "2", url: "", angle: "BACK_SPINE" },
+    { id: "3", url: "", angle: "INSIDE_PAGES" }
+  ];
+
+  const currentImage = images[selectedImageIndex] || images[0];
+  const currentAngle = currentImage?.angle || "FRONT";
+  const isCalculatorOrLab = listing.category === "ELECTRONICS" || listing.category === "LAB_GEAR";
+
+  const savingsPct = calcSavingsPercent(listing.price, listing.originalPrice);
+  const conditionMeta = getConditionMeta(listing.condition);
+  const isOwner = currentUser?.id === listing.sellerId;
+  const isAvailable = listing.status === "AVAILABLE";
+
+  return (
+    <div className="space-y-8 w-full">
+      <div>
+        <Link
+          href="/catalog"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 hover:text-emerald-700 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Kembali ke Katalog Mata Kuliah
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-7 space-y-4">
+          <div className="relative aspect-[4/3] rounded-3xl bg-stone-100 border border-stone-200 overflow-hidden shadow-sm">
+            <SafeImage
+              src={currentImage?.url}
+              alt={listing.title}
+              courseCode={listing.courseCode}
+              title={listing.title}
+              category={listing.category}
+              angle={currentAngle}
+              className="w-full h-full object-cover"
+            />
+            {listing.isHighlighted && (
+              <div className="absolute top-4 left-4 z-10">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shadow-md">
+                  <Sparkles className="w-3.5 h-3.5 fill-white" />
+                  Listing Unggulan Kampus
+                </span>
+              </div>
+            )}
+            {savingsPct > 0 && (
+              <div className="absolute top-4 right-4 z-10">
+                <span className="px-3 py-1 rounded-full text-sm font-black bg-emerald-600 text-white shadow-md">
+                  Hemat {savingsPct}%
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <h4 className="text-xs font-extrabold text-stone-500 uppercase tracking-wider mb-2">
+              3 Sudut Pandang Foto Fisik Asli (Klik untuk Ganti Tampilan):
+            </h4>
+            <div className="grid grid-cols-3 gap-3">
+              {images.map((img: any, idx: number) => {
+                const angleText =
+                  img.angle === "FRONT"
+                    ? (isCalculatorOrLab ? "Tampak Depan" : "Sampul Depan")
+                    : img.angle === "BACK_SPINE"
+                    ? (isCalculatorOrLab ? "Tampak Belakang" : "Belakang & Punggung")
+                    : (isCalculatorOrLab ? "Detail Kondisi" : "Halaman Dalam");
+
+                return (
+                  <button
+                    type="button"
+                    key={img.id || idx}
+                    onClick={() => setSelectedImageIndex(idx)}
+                    className={`rounded-2xl border bg-white p-2 space-y-1 shadow-xs text-left transition-all ${
+                      selectedImageIndex === idx
+                        ? "border-emerald-600 ring-2 ring-emerald-500/20 bg-emerald-50/20"
+                        : "border-stone-200 hover:border-stone-400"
+                    }`}
+                  >
+                    <div className="aspect-[4/3] rounded-xl bg-stone-100 overflow-hidden">
+                      <SafeImage
+                        src={img.url}
+                        alt={angleText}
+                        courseCode={listing.courseCode}
+                        title={listing.title}
+                        category={listing.category}
+                        angle={img.angle}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <span className="text-[11px] font-bold text-stone-800 block text-center truncate pt-0.5">
+                      {angleText}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-6">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="px-3 py-1 rounded-xl text-xs font-black bg-stone-900 text-emerald-400 font-mono tracking-wider">
+                MK: {listing.courseCode}
+              </span>
+              <span className="text-xs font-semibold text-stone-500">
+                {getCategoryLabel(listing.category)} • Semester {listing.semester}
+              </span>
+            </div>
+
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black text-stone-900 leading-snug mb-1">
+                {listing.title}
+              </h1>
+              <p className="text-xs font-medium text-emerald-700">
+                {listing.courseName}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className={`px-3 py-1 rounded-lg border text-xs font-extrabold ${conditionMeta.badgeClass}`}>
+                Kondisi: {conditionMeta.label}
+              </span>
+              <span className="text-xs text-stone-500">({conditionMeta.description})</span>
+            </div>
+
+            {listing.description && (
+              <p className="text-xs text-stone-600 bg-stone-50 p-3 rounded-xl border border-stone-200">
+                <strong>Catatan Penjual:</strong> {listing.description}
+              </p>
+            )}
+
+            <div className="pt-4 border-t border-stone-100">
+              <div className="flex items-baseline justify-between">
+                <div>
+                  <div className="text-2xl sm:text-3xl font-black text-emerald-700">
+                    {formatRupiah(listing.price)}
+                  </div>
+                  {listing.originalPrice > listing.price && (
+                    <div className="text-xs text-stone-400 line-through mt-0.5">
+                      Harga Baru Pasaran ~{formatRupiah(listing.originalPrice)}
+                    </div>
+                  )}
+                </div>
+
+                <span className="text-xs font-bold text-stone-600 bg-stone-100 px-3 py-1.5 rounded-xl">
+                  +Rp3.000 Platform COD
+                </span>
+              </div>
+            </div>
+
+            <div className="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-200 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                <MapPin className="w-4 h-4 text-emerald-600" />
+                Titik COD Aman Kampus ({listing.campus.shortName})
+              </div>
+              <p className="text-xs font-bold text-stone-900">
+                {listing.codPoint.name}
+              </p>
+              {listing.codPoint.area && (
+                <p className="text-[11px] text-stone-600">
+                  Area: {listing.codPoint.area}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-stone-50 border border-stone-200">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-sm border border-emerald-300">
+                  {listing.seller.name.charAt(0)}
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-stone-900 flex items-center gap-1.5">
+                    {listing.seller.name}
+                    {listing.seller.isVerified && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 fill-emerald-100" />}
+                  </p>
+                  <p className="text-[11px] text-stone-500">
+                    {listing.seller.faculty} • Sem {listing.seller.semester}
+                  </p>
+                </div>
+              </div>
+              <VerifiedBadge campusShortName={listing.campus.shortName} size="sm" showLabel={false} />
+            </div>
+
+            <div className="pt-2">
+              {isOwner ? (
+                <div className="p-4 rounded-2xl bg-amber-50 text-amber-900 text-xs font-bold text-center border border-amber-200">
+                  Ini adalah listing barang preloved milikmu sendiri.
+                </div>
+              ) : !isAvailable ? (
+                <div className="p-4 rounded-2xl bg-stone-100 text-stone-700 text-xs font-bold text-center border border-stone-200 uppercase tracking-wider">
+                  Barang Telah Terjual / Proses COD
+                </div>
+              ) : currentUser ? (
+                <form action={`/api/transactions`} method="POST">
+                  <input type="hidden" name="listingId" value={listing.id} />
+                  <input type="hidden" name="codPointId" value={listing.codPointId} />
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all text-center flex items-center justify-center gap-2"
+                  >
+                    <span>Jadwalkan COD Kampus (Fee Rp3.000)</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <p className="text-[10px] text-center text-stone-400 mt-2">
+                    Transaksi aman dengan sistem konfirmasi penjual & pembeli.
+                  </p>
+                </form>
+              ) : (
+                <Link
+                  href="/login"
+                  className="w-full block py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition-all text-center"
+                >
+                  Masuk dengan Akun Kampus (.ac.id) untuk Beli
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

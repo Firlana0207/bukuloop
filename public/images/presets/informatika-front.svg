@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#F5F5F0"/>
+  <rect x="190" y="55" width="420" height="490" rx="16" fill="#172554" opacity="0.2" transform="translate(12,12)"/>
+  <rect x="190" y="55" width="420" height="490" rx="16" fill="#1E3A8A"/>
+  <rect x="190" y="55" width="28" height="490" rx="6" fill="#172554"/>
+  <rect x="242" y="95" width="120" height="36" rx="18" fill="#3B82F6"/>
+  <text x="302" y="119" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">IF2120</text>
+  <text x="242" y="205" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">Algoritma & Struktur D</text>
+  <text x="242" y="245" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#E2E8F0">ata</text>
+  <line x1="242" y1="275" x2="565" y2="275" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+  <text x="242" y="315" font-family="system-ui, sans-serif" font-size="18" fill="#CBD5E1">Matematika Diskrit & Kompleksitas</text>
+  <rect x="242" y="390" width="320" height="105" rx="12" fill="#FFFFFF" fill-opacity="0.12"/>
+  <text x="262" y="430" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">FOTO 1: SAMPUL DEPAN</text>
+  <text x="262" y="458" font-family="system-ui, sans-serif" font-size="14" fill="#E2E8F0">Standar Verifikasi BukuLoop</text>
+  <text x="262" y="480" font-family="system-ui, sans-serif" font-size="13" fill="#A7F3D0">Sudut &amp; tepi tampak jelas</text>
+</svg>

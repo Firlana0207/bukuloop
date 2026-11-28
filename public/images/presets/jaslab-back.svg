@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#F5F5F0"/>
+  <rect x="170" y="55" width="460" height="490" rx="16" fill="#E7E5E4"/>
+  <rect x="170" y="55" width="82" height="490" rx="12" fill="#115E59"/>
+  <text x="211" y="300" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle" transform="rotate(-90 211 300)">KIM102 • Jas Lab Lengan Panjang</text>
+  <rect x="285" y="95" width="310" height="410" rx="12" fill="#FFFFFF"/>
+  <text x="310" y="140" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#1C1917">FOTO 2: BELAKANG &amp; PUNGGUNG</text>
+  <rect x="310" y="165" width="260" height="10" rx="5" fill="#D6D3D1"/>
+  <rect x="310" y="190" width="220" height="10" rx="5" fill="#E7E5E4"/>
+  <rect x="310" y="215" width="240" height="10" rx="5" fill="#E7E5E4"/>
+  <rect x="310" y="260" width="260" height="90" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <text x="330" y="295" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#065F46">Cek Punggung &amp; Jilidan</text>
+  <text x="330" y="320" font-family="system-ui, sans-serif" font-size="13" fill="#047857">Jilidan kuat, tidak lepas / robek</text>
+  <rect x="310" y="395" width="140" height="75" rx="6" fill="#F5F5F4" stroke="#A8A29E"/>
+  <rect x="325" y="410" width="8" height="45" fill="#1C1917"/>
+  <rect x="338" y="410" width="4" height="45" fill="#1C1917"/>
+  <rect x="348" y="410" width="10" height="45" fill="#1C1917"/>
+  <rect x="364" y="410" width="5" height="45" fill="#1C1917"/>
+  <rect x="375" y="410" width="12" height="45" fill="#1C1917"/>
+  <rect x="392" y="410" width="6" height="45" fill="#1C1917"/>
+  <rect x="404" y="410" width="10" height="45" fill="#1C1917"/>
+  <rect x="420" y="410" width="8" height="45" fill="#1C1917"/>
+</svg>
