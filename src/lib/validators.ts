@@ -57,7 +57,7 @@ export const createListingSchema = z
       .trim()
       .min(3, "Nama mata kuliah minimal 3 karakter")
       .max(120),
-    faculty: z.string().trim().min(2, "Fakultas wajib diisi").max(100),
+    faculty: z.string().trim().min(2, "Fakultas wajib diisi").max(100).optional().or(z.literal("")),
     semester: z.coerce.number().int().min(1).max(8),
     condition: z.enum([
       "SEPERTI_BARU",
@@ -77,11 +77,20 @@ export const createListingSchema = z
     codPointId: z.string().min(1, "Pilih titik COD kampus"),
     isHighlighted: z.boolean().optional().default(false),
     qrisImage: z.string().optional().nullable().or(z.literal("")),
-    images: z.object({
-      FRONT: z.string().min(1, "Foto sampul depan wajib diunggah"),
-      BACK_SPINE: z.string().min(1, "Foto tampak belakang/punggung wajib diunggah"),
-      INSIDE_PAGES: z.string().min(1, "Foto kondisi halaman dalam wajib diunggah"),
-    }),
+    images: z.union([
+      z.object({
+        FRONT: z.string().min(1, "Foto sampul depan wajib diunggah"),
+        BACK_SPINE: z.string().min(1, "Foto tampak belakang/punggung wajib diunggah"),
+        INSIDE_PAGES: z.string().min(1, "Foto kondisi halaman dalam wajib diunggah"),
+      }),
+      z.array(
+        z.object({
+          angle: z.string(),
+          url: z.string(),
+          sortOrder: z.number().optional(),
+        })
+      ).min(1, "Minimal 1 foto wajib diunggah"),
+    ]),
   })
   .refine((data) => data.originalPrice >= data.price, {
     message: "Harga baru pembanding harus lebih besar atau sama dengan harga jual bekas",

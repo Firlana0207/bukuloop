@@ -151,6 +151,20 @@ export async function POST(request: Request) {
       images,
     } = result.data;
 
+    const finalFaculty = faculty || user.faculty || "Umum";
+
+    const imageCreateData = Array.isArray(images)
+      ? images.map((img: any, idx: number) => ({
+          angle: img.angle || (idx === 0 ? "FRONT" : idx === 1 ? "BACK_SPINE" : "INSIDE_PAGES"),
+          url: img.url,
+          sortOrder: img.sortOrder || idx + 1,
+        }))
+      : [
+          { angle: "FRONT", url: (images as any).FRONT, sortOrder: 1 },
+          { angle: "BACK_SPINE", url: (images as any).BACK_SPINE, sortOrder: 2 },
+          { angle: "INSIDE_PAGES", url: (images as any).INSIDE_PAGES, sortOrder: 3 },
+        ];
+
     // Verify campus & codPoint exist
     const codPoint = await prisma.codPoint.findFirst({
       where: { id: codPointId, campusId },
@@ -170,7 +184,7 @@ export async function POST(request: Request) {
         category,
         courseCode,
         courseName,
-        faculty,
+        faculty: finalFaculty,
         semester,
         condition,
         price,
@@ -181,23 +195,7 @@ export async function POST(request: Request) {
         campusId,
         codPointId,
         images: {
-          create: [
-            {
-              angle: "FRONT",
-              url: images.FRONT,
-              sortOrder: 1,
-            },
-            {
-              angle: "BACK_SPINE",
-              url: images.BACK_SPINE,
-              sortOrder: 2,
-            },
-            {
-              angle: "INSIDE_PAGES",
-              url: images.INSIDE_PAGES,
-              sortOrder: 3,
-            },
-          ],
+          create: imageCreateData,
         },
       },
       include: {
