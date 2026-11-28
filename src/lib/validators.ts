@@ -32,13 +32,19 @@ export const createListingSchema = z
     description: z
       .string()
       .trim()
-      .min(15, "Deskripsi kondisi barang minimal 15 karakter")
-      .max(1500),
+      .min(5, "Deskripsi kondisi barang minimal 5 karakter")
+      .max(1500)
+      .optional()
+      .or(z.literal(""))
+      .transform((val) => val || "Barang preloved berkualitas mahasiswa kampus."),
     category: z.enum([
       "BUKU_TEKS",
       "MODUL_DIKTAT",
       "ALAT_PRAKTIKUM",
       "ELEKTRONIK_KULIAH",
+      "TEXTBOOK",
+      "ELECTRONICS",
+      "LAB_GEAR",
     ]),
     courseCode: z
       .string()
@@ -53,7 +59,14 @@ export const createListingSchema = z
       .max(120),
     faculty: z.string().trim().min(2, "Fakultas wajib diisi").max(100),
     semester: z.coerce.number().int().min(1).max(8),
-    condition: z.enum(["SEPERTI_BARU", "MULUS_MINIM_CORETAN", "LAYAK_PAKAI"]),
+    condition: z.enum([
+      "SEPERTI_BARU",
+      "MULUS_MINIM_CORETAN",
+      "LAYAK_PAKAI",
+      "LIKE_NEW",
+      "GOOD",
+      "FAIR",
+    ]),
     price: z.coerce.number().int().min(5000, "Harga jual minimal Rp5.000").max(20000000),
     originalPrice: z.coerce
       .number()

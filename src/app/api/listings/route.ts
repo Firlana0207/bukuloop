@@ -122,8 +122,13 @@ export async function POST(request: Request) {
     const result = createListingSchema.safeParse(body);
 
     if (!result.success) {
+      const flattened = result.error.flatten();
+      const fieldErrorsStr = Object.entries(flattened.fieldErrors)
+        .map(([field, errs]) => `${field}: ${errs?.join(", ")}`)
+        .join(" | ");
+      console.error("Listing validation error:", fieldErrorsStr, body);
       return NextResponse.json(
-        { message: "Validasi data listing gagal", errors: result.error.flatten().fieldErrors },
+        { message: `Validasi data listing gagal: ${fieldErrorsStr}`, errors: flattened.fieldErrors },
         { status: 400 }
       );
     }
