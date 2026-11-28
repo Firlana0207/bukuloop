@@ -1,15 +1,34 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useTransition } from "react";
 import Link from "next/link";
-import { BookOpen, Plus, Menu, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { BookOpen, Plus, Menu, X, LogOut, Loader2 } from "lucide-react";
 
 interface NavbarClientProps {
   user: any;
 }
 
 export function NavbarClient({ user }: NavbarClientProps) {
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  const handleLogout = async () => {
+    try {
+      const res = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+      if (res.ok) {
+        startTransition(() => {
+          router.push("/login");
+          router.refresh();
+        });
+      }
+    } catch (err) {
+      console.error("Logout error:", err);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 h-16 bg-white/90 backdrop-blur-md border-b border-slate-100 flex items-center">
@@ -60,12 +79,23 @@ export function NavbarClient({ user }: NavbarClientProps) {
         {/* Right: User Demo & CTA */}
         <div className="flex items-center gap-2 sm:gap-3">
           {user ? (
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-semibold text-slate-800 truncate max-w-[110px]">
-                {user.name}
-              </span>
-              <span className="text-slate-400 font-mono">({user.campus?.shortName || "UI"})</span>
+            <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="font-semibold text-slate-800 truncate max-w-[110px]">
+                  {user.name}
+                </span>
+                <span className="text-slate-400 font-mono">({user.campus?.shortName || "UI"})</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isPending}
+                title="Keluar (Logout)"
+                className="p-2 rounded-xl text-stone-500 hover:text-red-600 hover:bg-red-50 border border-stone-200 transition-colors flex items-center justify-center disabled:opacity-50"
+              >
+                {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
+              </button>
             </div>
           ) : (
             <Link
@@ -141,7 +171,22 @@ export function NavbarClient({ user }: NavbarClientProps) {
             </Link>
           </nav>
 
-          {!user && (
+          {user ? (
+            <div className="pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleLogout();
+                }}
+                disabled={isPending}
+                className="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-center text-xs border border-red-200 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
+                Keluar (Logout)
+              </button>
+            </div>
+          ) : (
             <div className="pt-2">
               <Link
                 href="/login"
