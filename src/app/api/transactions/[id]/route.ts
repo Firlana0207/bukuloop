@@ -3,6 +3,13 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { updateTransactionSchema } from "@/lib/validators";
 
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  return PATCH(request, { params });
+}
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -17,7 +24,44 @@ export async function PATCH(
     }
 
     const { id } = await params;
-    const body = await request.json();
+    let body: any = {};
+    const contentType = request.headers.get("content-type") || "";
+
+    if (contentType.includes("application/json")) {
+      body = await request.json();
+    } else if (
+      contentType.includes("application/x-www-form-urlencoded") ||
+      contentType.includes("multipart/form-data")
+    ) {
+      const formData = await request.formData();
+      const rawAction = formData.get("action");
+      let mappedAction = "ACCEPT";
+      if (rawAction === "COMPLETE") mappedAction = "COMPLETE";
+      else if (rawAction === "CANCEL") mappedAction = "CANCEL";
+      else if (rawAction === "SCHEDULE" || rawAction === "ACCEPT") mappedAction = "ACCEPT";
+
+      body = {
+        action: mappedAction,
+        cancelReason: formData.get("cancelReason") || "",
+      };
+    } else {
+      try {
+        body = await request.json();
+      } catch {
+        const formData = await request.formData();
+        const rawAction = formData.get("action");
+        let mappedAction = "ACCEPT";
+        if (rawAction === "COMPLETE") mappedAction = "COMPLETE";
+        else if (rawAction === "CANCEL") mappedAction = "CANCEL";
+        else if (rawAction === "SCHEDULE" || rawAction === "ACCEPT") mappedAction = "ACCEPT";
+
+        body = {
+          action: mappedAction,
+          cancelReason: formData.get("cancelReason") || "",
+        };
+      }
+    }
+
     const result = updateTransactionSchema.safeParse(body);
 
     if (!result.success) {
@@ -73,7 +117,7 @@ export async function PATCH(
       });
 
       return NextResponse.json({
-        message: "Jadwal COD telah kamu disepakati! Silakan bertemu sesuai lokasi & waktu.",
+        message: "Jadwal COD telah disepakati! Silakan bertemu sesuai lokasi & waktu.",
         transaction: updated,
       });
     }

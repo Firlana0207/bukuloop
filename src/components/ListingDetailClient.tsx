@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { SafeImage } from "@/components/SafeImage";
 import {
@@ -16,6 +17,8 @@ import {
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
 
 interface ListingDetailClientProps {
@@ -24,7 +27,10 @@ interface ListingDetailClientProps {
 }
 
 export function ListingDetailClient({ listing, currentUser }: ListingDetailClientProps) {
+  const router = useRouter();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [isPending, startTransition] = useTransition();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const images = listing.images && listing.images.length > 0 ? listing.images : [
     { id: "1", url: "", angle: "FRONT" },
@@ -40,6 +46,41 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
   const conditionMeta = getConditionMeta(listing.condition);
   const isOwner = currentUser?.id === listing.sellerId;
   const isAvailable = listing.status === "AVAILABLE";
+
+  const handleCheckout = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    try {
+      const res = await fetch("/api/transactions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          listingId: listing.id,
+          codPointId: listing.codPointId,
+          scheduledAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          meetingNotes: "Jadwal temu COD kampus.",
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErrorMessage(data.message || "Terjadi kesalahan saat menjadwalkan COD.");
+        return;
+      }
+
+      startTransition(() => {
+        router.push(`/transactions/${data.transaction.id}`);
+        router.refresh();
+      });
+    } catch (err: any) {
+      console.error(err);
+      setErrorMessage("Gagal terhubung ke server. Periksa koneksi internet Anda.");
+    }
+  };
 
   return (
     <div className="space-y-8 w-full">
@@ -212,6 +253,13 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
               <VerifiedBadge campusShortName={listing.campus.shortName} size="sm" showLabel={false} />
             </div>
 
+            {errorMessage && (
+              <div className="p-3.5 bg-red-50 text-red-800 text-xs rounded-xl border border-red-200 flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
+                <div className="flex-1 font-medium">{errorMessage}</div>
+              </div>
+            )}
+
             <div className="pt-2">
               {isOwner ? (
                 <div className="p-4 rounded-2xl bg-amber-50 text-amber-900 text-xs font-bold text-center border border-amber-200">
@@ -222,13 +270,13 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
                   Barang Telah Terjual / Proses COD
                 </div>
               ) : currentUser ? (
-                <form action={`/api/transactions`} method="POST">
-                  <input type="hidden" name="listingId" value={listing.id} />
-                  <input type="hidden" name="codPointId" value={listing.codPointId} />
+                <form onSubmit={handleCheckout}>
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all text-center flex items-center justify-center gap-2"
+                    disabled={isPending}
+                    className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all text-center flex items-center justify-center gap-2 disabled:opacity-50"
                   >
+                    {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>Jadwalkan COD Kampus (Fee Rp3.000)</span>
                     <ChevronRight className="w-4 h-4" />
                   </button>

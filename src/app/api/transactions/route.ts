@@ -45,7 +45,38 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Kamu harus login untuk menjadwalkan COD." }, { status: 401 });
     }
 
-    const body = await request.json();
+    let body: any = {};
+    const contentType = request.headers.get("content-type") || "";
+
+    if (contentType.includes("application/json")) {
+      body = await request.json();
+    } else if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      body = {
+        listingId: formData.get("listingId"),
+        codPointId: formData.get("codPointId"),
+        scheduledAt: formData.get("scheduledAt") || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        meetingNotes: formData.get("meetingNotes") || "",
+      };
+    } else {
+      try {
+        body = await request.json();
+      } catch {
+        const formData = await request.formData();
+        body = {
+          listingId: formData.get("listingId"),
+          codPointId: formData.get("codPointId"),
+          scheduledAt: formData.get("scheduledAt") || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          meetingNotes: formData.get("meetingNotes") || "",
+        };
+      }
+    }
+
+    // Fallback default scheduledAt if missing or invalid
+    if (!body.scheduledAt) {
+      body.scheduledAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    }
+
     const result = createTransactionSchema.safeParse(body);
 
     if (!result.success) {
