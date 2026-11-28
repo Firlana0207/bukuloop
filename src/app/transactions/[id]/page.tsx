@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { SafeImage } from "@/components/SafeImage";
 import { formatRupiah } from "@/lib/constants";
 import { MapPin, CheckCircle2, ArrowLeft } from "lucide-react";
+import { TransactionActions } from "@/components/TransactionActions";
 
 interface TransactionDetailPageProps {
   params: Promise<{ id: string }>;
@@ -212,37 +213,12 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
               </div>
             </div>
 
-            {transaction.status !== "COMPLETED" && transaction.status !== "CANCELLED" && (
-              <div className="space-y-2 pt-2">
-                <form action={`/api/transactions/${transaction.id}`} method="POST" className="space-y-2">
-                  {transaction.status === "PENDING_CONFIRMATION" && (
-                    <input type="hidden" name="action" value="SCHEDULE" />
-                  )}
-                  {transaction.status === "SCHEDULED" && (
-                    <input type="hidden" name="action" value="COMPLETE" />
-                  )}
-
-                  <button
-                    type="submit"
-                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all"
-                  >
-                    {transaction.status === "PENDING_CONFIRMATION"
-                      ? "Setujui Jadwal & Ubah ke SCHEDULED"
-                      : "Konfirmasi Selesai & Berhasil (COMPLETED)"}
-                  </button>
-                </form>
-
-                <form action={`/api/transactions/${transaction.id}`} method="POST">
-                  <input type="hidden" name="action" value="CANCEL" />
-                  <button
-                    type="submit"
-                    className="w-full py-2 bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-red-700 font-bold text-xs rounded-xl transition-all"
-                  >
-                    Batalkan Transaksi (CANCELLED)
-                  </button>
-                </form>
-              </div>
-            )}
+            <TransactionActions
+              transactionId={transaction.id}
+              status={transaction.status}
+              isBuyer={isBuyer}
+              isSeller={isSeller}
+            />
           </div>
         </div>
       </div>
