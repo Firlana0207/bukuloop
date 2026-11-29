@@ -134,7 +134,10 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Create wishlist error:", error);
     return NextResponse.json(
-      { message: "Terjadi kesalahan server saat memposting wishlist." },
+      { 
+        message: "Terjadi kesalahan server saat memposting wishlist.",
+        error: error instanceof Error ? error.message : String(error)
+      },
       { status: 500 }
     );
   }
