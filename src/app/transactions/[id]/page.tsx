@@ -7,7 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SafeImage } from "@/components/SafeImage";
 import { formatRupiah } from "@/lib/constants";
-import { MapPin, CheckCircle2, ArrowLeft, MessageCircle, Mail, Calendar, Clock, Banknote, QrCode } from "lucide-react";
+import { MapPin, CheckCircle2, ArrowLeft, MessageCircle, Mail, Calendar, Clock, Banknote, QrCode, AlertTriangle } from "lucide-react";
 import { TransactionActions } from "@/components/TransactionActions";
 
 interface TransactionDetailPageProps {
@@ -85,9 +85,15 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
       : { label: "Menunggu Pembayaran", badgeClass: "bg-amber-100 text-amber-900 border-amber-200" };
 
   const showQrisScan =
+    isBuyer &&
     transaction.paymentMethod === "QRIS" &&
     transaction.status === "SCHEDULED" &&
     transaction.listing.qrisImage;
+
+  const showSellerQrisInfo =
+    isSeller &&
+    transaction.paymentMethod === "QRIS" &&
+    transaction.status === "SCHEDULED";
 
   return (
     <div className="space-y-6 w-full">
@@ -153,12 +159,12 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
           </div>
         </div>
 
-        {/* QRIS Scan Box if QRIS method and SCHEDULED */}
+        {/* QRIS Scan Box only for Buyer if QRIS method and SCHEDULED */}
         {showQrisScan && (
           <div className="bg-emerald-50 rounded-3xl p-6 border border-emerald-300 space-y-4 shadow-sm">
             <div className="flex items-center gap-2 text-emerald-900 font-black text-sm">
               <QrCode className="w-5 h-5 text-emerald-600" />
-              Scan QRIS Peer-to-Peer Penjual ({otherUser.name})
+              Scan QRIS Peer-to-Peer Penjual ({transaction.seller.name})
             </div>
             <p className="text-xs text-stone-600">
               Nominal pasti yang harus dibayar sesuai total transaksi: <strong className="text-stone-900">{formatRupiah(transaction.totalAmount)}</strong>
@@ -182,6 +188,37 @@ async function TransactionDetailContent({ params }: TransactionDetailPageProps) 
               </div>
             </div>
           </div>
+        )}
+
+        {/* Seller QRIS Payment Status Info Box (no QRIS image shown to Seller) */}
+        {showSellerQrisInfo && (
+          transaction.paymentStatus === "PENDING_VERIFICATION" ? (
+            <div className="bg-amber-50 rounded-3xl p-5 border border-amber-300 shadow-sm flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="space-y-1 text-xs">
+                <p className="font-black text-amber-900 text-sm">
+                  Verifikasi Pembayaran QRIS Diperlukan
+                </p>
+                <p className="text-amber-900 leading-relaxed">
+                  Pembeli ({transaction.buyer.name}) telah menandai sudah transfer via QRIS. Pastikan dana sebesar{" "}
+                  <strong className="font-black">{formatRupiah(transaction.totalAmount)}</strong> sudah masuk ke rekening/e-wallet Anda sebelum menekan tombol konfirmasi di bawah.
+                </p>
+              </div>
+            </div>
+          ) : transaction.paymentStatus === "UNPAID" ? (
+            <div className="bg-blue-50 rounded-3xl p-5 border border-blue-200 shadow-sm flex items-start gap-3">
+              <QrCode className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+              <div className="space-y-1 text-xs">
+                <p className="font-black text-blue-900 text-sm">
+                  Pembayaran QRIS Peer-to-Peer
+                </p>
+                <p className="text-blue-900 leading-relaxed">
+                  Pembeli ({transaction.buyer.name}) memilih pembayaran via QRIS. Kode QRIS Anda sudah ditampilkan di halaman pembeli — tunggu pembeli melakukan transfer sebesar{" "}
+                  <strong className="font-black">{formatRupiah(transaction.totalAmount)}</strong> saat bertemu di titik COD.
+                </p>
+              </div>
+            </div>
+          ) : null
         )}
 
         <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
