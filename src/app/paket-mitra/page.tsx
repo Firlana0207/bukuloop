@@ -1,0 +1,536 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { 
+  CheckCircle2, 
+  Sparkles, 
+  ShieldCheck, 
+  Zap, 
+  Store, 
+  BookOpen, 
+  HelpCircle, 
+  ArrowRight, 
+  X, 
+  Building2, 
+  Printer, 
+  Coffee, 
+  GraduationCap, 
+  Check,
+  Info
+} from "lucide-react";
+
+interface PlanItem {
+  id: string;
+  name: string;
+  category: "student" | "merchant";
+  price: string;
+  badge?: string;
+  description: string;
+  features: string[];
+  recommended?: boolean;
+  popular?: boolean;
+  buttonText: string;
+}
+
+export default function PaketMitraPage() {
+  const [selectedPlan, setSelectedPlan] = useState<PlanItem | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [nameInput, setNameInput] = useState("");
+  const [contactInput, setContactInput] = useState("");
+  const [successMessage, setSuccessMessage] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const studentPlans: PlanItem[] = [
+    {
+      id: "student-basic",
+      name: "Gratis (Basic)",
+      category: "student",
+      price: "Rp0 / selamanya",
+      description: "Ideal untuk mahasiswa yang ingin menjual buku & alat kuliah sesekali.",
+      features: [
+        "Maksimal 3 iklan aktif bersamaan",
+        "Posisi katalog standar",
+        "Biaya layanan COD Rp3.000 / transaksi",
+        "Maksimal 2 postingan Barang Dicari (Wishlist)",
+      ],
+      buttonText: "Paket Dasar Aktif",
+    },
+    {
+      id: "student-boost",
+      name: "Boost Iklan Satuan",
+      category: "student",
+      price: "Rp5.000 / 7 hari",
+      badge: "Direkomendasikan",
+      description: "Sangat ampuh untuk buku teks harga tinggi & minggu awal kuliah.",
+      features: [
+        "Iklan disematkan di posisi teratas (Pinned) pada pencarian Kode MK terkait",
+        "Label sorotan 'Direkomendasikan' pada kartu barang",
+        "Jangkauan prioritas ke mahasiswa satu fakultas",
+        "Biaya layanan COD standar Rp3.000",
+      ],
+      recommended: true,
+      buttonText: "Pilih Boost Iklan",
+    },
+    {
+      id: "student-plus",
+      name: "BukuLoop Plus",
+      category: "student",
+      price: "Rp15.000 / bulan",
+      badge: "PALING POPULER",
+      description: "Solusi lengkap mahasiswa aktif untuk cuan maksimal & belanja hemat.",
+      features: [
+        "Bebas biaya layanan COD Rp3.000 di setiap transaksi",
+        "Pasang iklan barang tanpa batas",
+        "Badge Verified Plus untuk meningkatkan kepercayaan pembeli",
+        "Akses prioritas menawarkan barang ke daftar Barang Dicari (Wishlist)",
+      ],
+      popular: true,
+      buttonText: "Aktivasi BukuLoop Plus",
+    },
+  ];
+
+  const merchantPlans: PlanItem[] = [
+    {
+      id: "merchant-catalog",
+      name: "Mitra Katalog Kampus",
+      category: "merchant",
+      price: "Rp99.000 / bulan",
+      description: "Tampilkan produk & jasa usaha Anda langsung ke layar ribuan mahasiswa.",
+      features: [
+        "Akun bisnis berlabel resmi 'Mitra Resmi' di direktori kampus",
+        "Memajang hingga 20 produk / jasa aktif di katalog",
+        "Tautan langsung ke WhatsApp & Google Maps lokasi usaha",
+        "Laporan interaksi dan klik bulanan",
+      ],
+      buttonText: "Daftar Mitra Katalog",
+    },
+    {
+      id: "merchant-sponsor",
+      name: "Mitra Sponsor Kode MK",
+      category: "merchant",
+      price: "Rp249.000 / bulan",
+      badge: "TERLARIS B2B",
+      description: "Dominasi halaman mata kuliah ketika stok buku preloved sedang kosong.",
+      features: [
+        "Seluruh fitur Mitra Katalog Kampus",
+        "Banner rekomendasi otomatis di halaman mata kuliah terkait (muncul saat stok preloved habis)",
+        "Status Titik COD Resmi Kampus (Official Spot)",
+        "Broadcast prioritas ke mahasiswa baru per semester",
+      ],
+      popular: true,
+      buttonText: "Daftar Mitra Sponsor",
+    },
+  ];
+
+  const localCategories = [
+    {
+      icon: Printer,
+      title: "Percetakan & Fotokopi Diktat",
+      desc: "Cetak modul kuliah, jilid skripsi, print tugas kilat dekat kampus.",
+    },
+    {
+      icon: BookOpen,
+      title: "Toko ATK, Kalkulator & Jas Lab",
+      desc: "Penyedia perlengkapan praktikum, alat tulis, dan kalkulator saintifik.",
+    },
+    {
+      icon: GraduationCap,
+      title: "Lembaga Kursus & Pelatihan",
+      desc: "Bimbingan belajar, kursus bahasa, koding, dan persiapan karir mahasiswa.",
+    },
+    {
+      icon: Coffee,
+      title: "Kafe / Coworking Space",
+      desc: "Tempat nangkkrong favorit mahasiswa sekaligus Titik COD Resmi BukuLoop.",
+    },
+  ];
+
+  const handleOpenModal = (plan: PlanItem) => {
+    setSelectedPlan(plan);
+    setNameInput("");
+    setContactInput("");
+    setSuccessMessage(false);
+    setIsModalOpen(true);
+  };
+
+  const handleConfirmActivation = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setSuccessMessage(true);
+    }, 600);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
+      {/* Hero Section */}
+      <section className="bg-gradient-to-b from-emerald-900 via-emerald-800 to-slate-900 text-white pt-16 pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
+        <div className="max-w-5xl mx-auto text-center relative z-10 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs sm:text-sm font-semibold backdrop-blur-sm">
+            <Sparkles className="w-4 h-4 text-emerald-300" />
+            <span>Model Bisnis & Kemitraan Kampus</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+            Mulai Gratis, Tingkatkan Penjualan & Jangkauan Kampus
+          </h1>
+
+          <p className="max-w-3xl mx-auto text-sm sm:text-lg text-emerald-100/90 leading-relaxed font-normal">
+            Transparansi biaya layanan COD Rp3.000 per transaksi, paket akselerasi penjualan mahasiswa, hingga kemitraan resmi untuk usaha sekitar kampus.
+          </p>
+
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-medium text-emerald-200">
+            <div className="flex items-center gap-1.5 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm border border-white/10">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>Aman & Terverifikasi .ac.id</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm border border-white/10">
+              <Zap className="w-4 h-4 text-emerald-400" />
+              <span>COD Langsung di Area Kampus</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm border border-white/10">
+              <Store className="w-4 h-4 text-emerald-400" />
+              <span>Dukungan Usaha Lokal</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content Container */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20 space-y-20">
+        
+        {/* BAGIAN 1: PAKET MAHASISWA (B2C) */}
+        <section className="space-y-8">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <div className="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
+              Mahasiswa & Penjual Preloved (B2C)
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Pilih Paket Mahasiswa Sesuai Kebutuhan Kuliahmu
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600">
+              Jual buku preloved, kalkulator, dan alat praktikum lebih cepat dengan fitur promosi strategis.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+            {studentPlans.map((plan) => {
+              const isPopular = plan.popular;
+              const isRecommended = plan.recommended;
+
+              return (
+                <div
+                  key={plan.id}
+                  className={`relative flex flex-col bg-white rounded-3xl p-6 sm:p-8 transition-all duration-300 shadow-sm hover:shadow-xl border ${
+                    isPopular
+                      ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-lg scale-[1.02] md:-translate-y-2"
+                      : isRecommended
+                      ? "border-emerald-300 ring-1 ring-emerald-300/30"
+                      : "border-slate-200"
+                  }`}
+                >
+                  {plan.badge && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
+                      {plan.badge}
+                    </div>
+                  )}
+
+                  <div className="mb-5">
+                    <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
+                    <div className="mt-2 flex items-baseline gap-1">
+                      <span className="text-2xl sm:text-3xl font-extrabold text-slate-950">{plan.price}</span>
+                    </div>
+                    <p className="mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed">{plan.description}</p>
+                  </div>
+
+                  <div className="border-t border-slate-100 my-4" />
+
+                  <ul className="space-y-3.5 flex-1 text-xs sm:text-sm text-slate-700">
+                    {plan.features.map((feat, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <span className="leading-tight">{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-8 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenModal(plan)}
+                      className={`w-full py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 ${
+                        isPopular
+                          ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30"
+                          : isRecommended
+                          ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-900"
+                          : "bg-slate-900 hover:bg-slate-800 text-white"
+                      }`}
+                    >
+                      <span>{plan.buttonText}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Info Box: COD Fee Transparency */}
+          <div className="bg-white rounded-2xl p-6 border border-emerald-200/80 shadow-sm flex flex-col md:flex-row items-center gap-5">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <Info className="w-6 h-6" />
+            </div>
+            <div className="flex-1 text-center md:text-left space-y-1">
+              <h4 className="font-bold text-slate-900 text-base">Transparansi Biaya Layanan COD Kampus</h4>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Biaya layanan COD standar sebesar <strong className="text-slate-900">Rp3.000</strong> dikenakan untuk menjaga operasional verifikasi titik temu aman di area kampus. Khusus pengguna <strong className="text-emerald-700">BukuLoop Plus</strong>, biaya ini digratiskan sepenuhnya tanpa batas transaksi!
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* BAGIAN 2: PAKET MITRA USAHA KAMPUS (B2B) */}
+        <section className="space-y-12 pt-8 border-t border-slate-200">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <div className="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
+              Mitra Usaha & Bisnis Sekitar Kampus (B2B)
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Kembangkan Usaha Anda Bersama Komunitas Mahasiswa
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600">
+              Terhubung langsung dengan ribuan mahasiswa aktif setiap hari di sekitar kampus Anda.
+            </p>
+          </div>
+
+          {/* 4 Kategori Mitra Lokal */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {localCategories.map((cat, idx) => {
+              const IconComp = cat.icon;
+              return (
+                <div key={idx} className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col items-start space-y-3 hover:border-emerald-300 transition-all group">
+                  <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <IconComp className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-base">{cat.title}</h3>
+                  <p className="text-xs text-slate-500 leading-relaxed">{cat.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* 2 Kartu Paket Kemitraan Sejajar */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto items-stretch">
+            {merchantPlans.map((plan) => {
+              const isPopular = plan.popular;
+
+              return (
+                <div
+                  key={plan.id}
+                  className={`relative flex flex-col bg-white rounded-3xl p-6 sm:p-8 transition-all duration-300 shadow-sm hover:shadow-xl border ${
+                    isPopular
+                      ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-lg"
+                      : "border-slate-200"
+                  }`}
+                >
+                  {plan.badge && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
+                      {plan.badge}
+                    </div>
+                  )}
+
+                  <div className="mb-5 flex items-start justify-between">
+                    <div>
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 mb-1">
+                        <Building2 className="w-4 h-4" />
+                        <span>Kemitraan Usaha Lokal</span>
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
+                    </div>
+                  </div>
+
+                  <div className="mb-3">
+                    <span className="text-2xl sm:text-3xl font-extrabold text-slate-950">{plan.price}</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">{plan.description}</p>
+
+                  <div className="border-t border-slate-100 my-2" />
+
+                  <ul className="space-y-3.5 flex-1 text-xs sm:text-sm text-slate-700 py-4">
+                    {plan.features.map((feat, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <span className="leading-tight">{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-4 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenModal(plan)}
+                      className={`w-full py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 ${
+                        isPopular
+                          ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30"
+                          : "bg-slate-900 hover:bg-slate-800 text-white"
+                      }`}
+                    >
+                      <span>{plan.buttonText}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* FAQ / Bottom CTA Section */}
+        <section className="bg-emerald-900 text-white rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden">
+          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
+          <div className="relative z-10 max-w-2xl mx-auto space-y-4">
+            <h3 className="text-2xl sm:text-3xl font-extrabold">Punya Pertanyaan Seputar Kemitraan Kampus?</h3>
+            <p className="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+              Tim BukuLoop siap membantu kampus, himpunan mahasiswa, maupun pemilik usaha lokal untuk berkolaborasi membangun ekosistem sirkular kampus yang berkelanjutan.
+            </p>
+            <div className="pt-2 flex flex-wrap justify-center gap-4">
+              <Link
+                href="/catalog"
+                className="px-6 py-3 rounded-2xl bg-white text-emerald-900 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors shadow-sm inline-flex items-center gap-2"
+              >
+                <span>Lihat Katalog MK</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="https://wa.me/6281234567890"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm transition-colors border border-emerald-600 inline-flex items-center gap-2"
+              >
+                <span>Hubungi Tim Kemitraan</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      {/* MODAL INTERAKTIF SIMULASI PENDAFTARAN / AKTIVASI */}
+      {isModalOpen && selectedPlan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative space-y-6">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {!successMessage ? (
+              <form onSubmit={handleConfirmActivation} className="space-y-5">
+                <div>
+                  <div className="inline-block px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase mb-2">
+                    {selectedPlan.category === "student" ? "Paket Mahasiswa" : "Mitra Usaha B2B"}
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-900">Aktivasi {selectedPlan.name}</h3>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Pastikan rincian di bawah ini sudah sesuai sebelum melanjutkan simulasi pendaftaran.
+                  </p>
+                </div>
+
+                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-500">Nama Paket:</span>
+                    <span className="font-bold text-slate-900">{selectedPlan.name}</span>
+                  </div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-500">Harga / Ketentuan:</span>
+                    <span className="font-extrabold text-emerald-700">{selectedPlan.price}</span>
+                  </div>
+                  {selectedPlan.category === "student" && (
+                    <div className="flex justify-between text-xs pt-1 border-t border-slate-200/60">
+                      <span className="text-slate-500">Biaya COD:</span>
+                      <span className="font-semibold text-slate-800">
+                        {selectedPlan.id === "student-plus" ? "Bebas Biaya (Rp0)" : "Rp3.000 / transaksi"}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Nama Lengkap / Nama Usaha
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={nameInput}
+                      onChange={(e) => setNameInput(e.target.value)}
+                      placeholder="Cth: Budi Santoso / Fotokopi Berkah Jaya"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Nomor WhatsApp / Email (.ac.id)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={contactInput}
+                      onChange={(e) => setContactInput(e.target.value)}
+                      placeholder="Cth: 081234567890 / budi@ui.ac.id"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <span>Memproses Permintaan...</span>
+                  ) : (
+                    <>
+                      <span>Konfirmasi & Aktivasi Paket</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+            ) : (
+              <div className="text-center py-6 space-y-4">
+                <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                  <CheckCircle2 className="w-10 h-10" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-xl font-extrabold text-slate-900">Aktivasi Berhasil Tercatat!</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 max-w-xs mx-auto leading-relaxed">
+                    Permintaan aktivasi paket <strong className="text-slate-900">{selectedPlan.name}</strong> berhasil dicatat. Tim BukuLoop akan menghubungi Anda melalui <strong className="text-slate-900">{contactInput || "kontak Anda"}</strong> dalam 1x24 jam.
+                  </p>
+                </div>
+                <div className="pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition-colors"
+                  >
+                    Kembali ke Halaman Paket
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
