@@ -56,6 +56,7 @@ export async function POST(request: Request) {
         listingId: formData.get("listingId"),
         codPointId: formData.get("codPointId"),
         scheduledAt: formData.get("scheduledAt") || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        paymentMethod: formData.get("paymentMethod") || "CASH",
         meetingNotes: formData.get("meetingNotes") || "",
       };
     } else {
@@ -86,7 +87,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { listingId, codPointId, scheduledAt, meetingNotes } = result.data;
+    const { listingId, codPointId, scheduledAt, paymentMethod, meetingNotes } = result.data;
 
     const listing = await prisma.listing.findUnique({
       where: { id: listingId },
@@ -118,6 +119,7 @@ export async function POST(request: Request) {
         itemPrice: listing.price,
         platformFee,
         totalAmount,
+        paymentMethod: paymentMethod || "CASH",
         status: "PENDING_CONFIRMATION",
       },
       include: {

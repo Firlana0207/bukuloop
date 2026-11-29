@@ -373,7 +373,7 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
                             QRIS Peer-to-Peer
                           </div>
                           <span className={`text-[10px] mt-1 ${paymentMethod === "QRIS" ? "text-emerald-100" : "text-stone-500"}`}>
-                            {hasQris ? "Scan QRIS penjual saat ketemu." : "Penjual hanya menerima tunai."}
+                            {hasQris ? "Scan kode QRIS penjual setelah jadwal disetujui." : "Penjual hanya menerima tunai."}
                           </span>
                         </button>
                       </div>
