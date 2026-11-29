@@ -102,7 +102,7 @@ export function NavbarClient({ user }: NavbarClientProps) {
               href="/login"
               className="hidden sm:inline-block text-xs font-semibold text-slate-600 hover:text-slate-950 px-3 py-2 transition-colors"
             >
-              Masuk Demo
+              Masuk
             </Link>
           )}
 
@@ -193,7 +193,7 @@ export function NavbarClient({ user }: NavbarClientProps) {
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full block py-2.5 px-4 rounded-xl bg-slate-900 text-white font-bold text-center text-xs shadow-sm"
               >
-                Masuk Demo / Akun Kampus (.ac.id)
+                Masuk / Akun Kampus (.ac.id)
               </Link>
             </div>
           )}
