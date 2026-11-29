@@ -9,7 +9,6 @@ import {
   Zap, 
   Store, 
   BookOpen, 
-  HelpCircle, 
   ArrowRight, 
   X, 
   Building2, 
@@ -142,7 +141,7 @@ export default function PaketMitraPage() {
     {
       icon: Coffee,
       title: "Kafe / Coworking Space",
-      desc: "Tempat nangkkrong favorit mahasiswa sekaligus Titik COD Resmi BukuLoop.",
+      desc: "Tempat nongkrong favorit mahasiswa sekaligus Titik COD Resmi BukuLoop.",
     },
   ];
 
@@ -166,10 +165,10 @@ export default function PaketMitraPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
       {/* Hero Section */}
-      <section className="bg-gradient-to-b from-emerald-900 via-emerald-800 to-slate-900 text-white pt-16 pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <section className="bg-gradient-to-b from-emerald-950 via-emerald-900 to-slate-900 text-white pt-14 pb-16 md:pt-20 md:pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
         <div className="max-w-5xl mx-auto text-center relative z-10 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs sm:text-sm font-semibold backdrop-blur-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs sm:text-sm font-semibold backdrop-blur-sm shadow-sm">
             <Sparkles className="w-4 h-4 text-emerald-300" />
             <span>Model Bisnis & Kemitraan Kampus</span>
           </div>
@@ -182,7 +181,7 @@ export default function PaketMitraPage() {
             Transparansi biaya layanan COD Rp3.000 per transaksi, paket akselerasi penjualan mahasiswa, hingga kemitraan resmi untuk usaha sekitar kampus.
           </p>
 
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-medium text-emerald-200">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs sm:text-sm font-medium text-emerald-200">
             <div className="flex items-center gap-1.5 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm border border-white/10">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>Aman & Terverifikasi .ac.id</span>
@@ -199,13 +198,13 @@ export default function PaketMitraPage() {
         </div>
       </section>
 
-      {/* Main Content Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20 space-y-20">
+      {/* Main Content Container (Tanpa margin negatif / overlap) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 pt-12">
         
         {/* BAGIAN 1: PAKET MAHASISWA (B2C) */}
-        <section className="space-y-8">
+        <section className="space-y-10 pt-4 pb-6">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <div className="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
+            <div className="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2">
               Mahasiswa & Penjual Preloved (B2C)
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -216,7 +215,7 @@ export default function PaketMitraPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch mt-12">
             {studentPlans.map((plan) => {
               const isPopular = plan.popular;
               const isRecommended = plan.recommended;
@@ -224,7 +223,7 @@ export default function PaketMitraPage() {
               return (
                 <div
                   key={plan.id}
-                  className={`relative flex flex-col bg-white rounded-3xl p-6 sm:p-8 transition-all duration-300 shadow-sm hover:shadow-xl border ${
+                  className={`relative flex flex-col bg-white rounded-3xl p-6 sm:p-8 transition-all duration-300 shadow-sm hover:shadow-xl border mt-4 md:mt-0 ${
                     isPopular
                       ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-lg scale-[1.02] md:-translate-y-2"
                       : isRecommended
@@ -238,7 +237,7 @@ export default function PaketMitraPage() {
                     </div>
                   )}
 
-                  <div className="mb-5">
+                  <div className="mb-5 pt-2">
                     <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
                     <div className="mt-2 flex items-baseline gap-1">
                       <span className="text-2xl sm:text-3xl font-extrabold text-slate-950">{plan.price}</span>
@@ -279,7 +278,7 @@ export default function PaketMitraPage() {
           </div>
 
           {/* Info Box: COD Fee Transparency */}
-          <div className="bg-white rounded-2xl p-6 border border-emerald-200/80 shadow-sm flex flex-col md:flex-row items-center gap-5">
+          <div className="bg-white rounded-2xl p-6 border border-emerald-200/80 shadow-sm flex flex-col md:flex-row items-center gap-5 mt-8">
             <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
               <Info className="w-6 h-6" />
             </div>
@@ -293,9 +292,9 @@ export default function PaketMitraPage() {
         </section>
 
         {/* BAGIAN 2: PAKET MITRA USAHA KAMPUS (B2B) */}
-        <section className="space-y-12 pt-8 border-t border-slate-200">
+        <section className="space-y-12 pt-12 border-t border-slate-200">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <div className="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
+            <div className="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2">
               Mitra Usaha & Bisnis Sekitar Kampus (B2B)
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -307,7 +306,7 @@ export default function PaketMitraPage() {
           </div>
 
           {/* 4 Kategori Mitra Lokal */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-8">
             {localCategories.map((cat, idx) => {
               const IconComp = cat.icon;
               return (
@@ -323,14 +322,14 @@ export default function PaketMitraPage() {
           </div>
 
           {/* 2 Kartu Paket Kemitraan Sejajar */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto items-stretch mt-10">
             {merchantPlans.map((plan) => {
               const isPopular = plan.popular;
 
               return (
                 <div
                   key={plan.id}
-                  className={`relative flex flex-col bg-white rounded-3xl p-6 sm:p-8 transition-all duration-300 shadow-sm hover:shadow-xl border ${
+                  className={`relative flex flex-col bg-white rounded-3xl p-6 sm:p-8 transition-all duration-300 shadow-sm hover:shadow-xl border mt-4 md:mt-0 ${
                     isPopular
                       ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-lg"
                       : "border-slate-200"
@@ -342,7 +341,7 @@ export default function PaketMitraPage() {
                     </div>
                   )}
 
-                  <div className="mb-5 flex items-start justify-between">
+                  <div className="mb-5 flex items-start justify-between pt-2">
                     <div>
                       <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 mb-1">
                         <Building2 className="w-4 h-4" />
@@ -389,7 +388,7 @@ export default function PaketMitraPage() {
         </section>
 
         {/* FAQ / Bottom CTA Section */}
-        <section className="bg-emerald-900 text-white rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden">
+        <section className="bg-emerald-950 text-white rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden">
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
           <div className="relative z-10 max-w-2xl mx-auto space-y-4">
             <h3 className="text-2xl sm:text-3xl font-extrabold">Punya Pertanyaan Seputar Kemitraan Kampus?</h3>
@@ -399,7 +398,7 @@ export default function PaketMitraPage() {
             <div className="pt-2 flex flex-wrap justify-center gap-4">
               <Link
                 href="/catalog"
-                className="px-6 py-3 rounded-2xl bg-white text-emerald-900 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors shadow-sm inline-flex items-center gap-2"
+                className="px-6 py-3 rounded-2xl bg-white text-emerald-950 font-bold text-xs sm:text-sm hover:bg-emerald-50 transition-colors shadow-sm inline-flex items-center gap-2"
               >
                 <span>Lihat Katalog MK</span>
                 <ArrowRight className="w-4 h-4" />
@@ -408,7 +407,7 @@ export default function PaketMitraPage() {
                 href="https://wa.me/6281234567890"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm transition-colors border border-emerald-600 inline-flex items-center gap-2"
+                className="px-6 py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-colors border border-emerald-700 inline-flex items-center gap-2"
               >
                 <span>Hubungi Tim Kemitraan</span>
               </a>
