@@ -16,7 +16,10 @@ import {
   Coffee, 
   GraduationCap, 
   Check,
-  Info
+  Info,
+  QrCode,
+  CreditCard,
+  Wallet
 } from "lucide-react";
 
 interface PlanItem {
@@ -38,6 +41,7 @@ export default function PaketMitraClient() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [contactInput, setContactInput] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"QRIS" | "TRANSFER" | "EWALLET">("QRIS");
   const [successMessage, setSuccessMessage] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -155,6 +159,7 @@ export default function PaketMitraClient() {
     setSelectedPlan(plan);
     setNameInput("");
     setContactInput("");
+    setPaymentMethod("QRIS");
     setSuccessMessage(false);
     setIsModalOpen(true);
   };
@@ -163,6 +168,14 @@ export default function PaketMitraClient() {
     e.preventDefault();
     if (!selectedPlan) return;
     setIsSubmitting(true);
+
+    const paymentLabelMap: Record<string, string> = {
+      QRIS: "QRIS BukuLoop (Instan)",
+      TRANSFER: "Transfer Bank / Virtual Account",
+      EWALLET: "E-Wallet (GoPay/DANA/OVO/ShopeePay)",
+    };
+
+    const paymentStr = selectedPlan.priceValue > 0 ? (paymentLabelMap[paymentMethod] || paymentMethod) : "Gratis (Tanpa Pembayaran)";
 
     try {
       const res = await fetch("/api/package-inquiries", {
@@ -175,7 +188,7 @@ export default function PaketMitraClient() {
           priceValue: selectedPlan.priceValue,
           applicantName: nameInput,
           contact: contactInput,
-          notes: `Dipilih dari halaman /paket-mitra (${selectedPlan.id})`,
+          notes: `Metode Pembayaran: ${paymentStr} | Halaman /paket-mitra (${selectedPlan.id})`,
         }),
       });
 
@@ -190,6 +203,10 @@ export default function PaketMitraClient() {
       setIsSubmitting(false);
       alert("Terjadi kesalahan saat menyimpan pengajuan. Silakan coba lagi.");
     }
+  };
+
+  const formatIDR = (val: number) => {
+    return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(val);
   };
 
   return (
@@ -449,25 +466,25 @@ export default function PaketMitraClient() {
 
       {/* MODAL INTERAKTIF SIMULASI PENDAFTARAN / AKTIVASI */}
       {isModalOpen && selectedPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative space-y-5 my-8">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-10"
             >
               <X className="w-5 h-5" />
             </button>
 
             {!successMessage ? (
-              <form onSubmit={handleConfirmActivation} className="space-y-5">
+              <form onSubmit={handleConfirmActivation} className="space-y-4">
                 <div>
                   <div className="inline-block px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase mb-2">
                     {selectedPlan.category === "student" ? "Paket Mahasiswa" : "Mitra Usaha B2B"}
                   </div>
                   <h3 className="text-xl font-bold text-slate-900">Aktivasi {selectedPlan.name}</h3>
                   <p className="text-xs text-slate-500 mt-1">
-                    Pastikan rincian di bawah ini sudah sesuai sebelum melanjutkan simulasi pendaftaran.
+                    Lengkapi data diri dan pilih metode pembayaran untuk melanjutkan.
                   </p>
                 </div>
 
@@ -520,16 +537,163 @@ export default function PaketMitraClient() {
                   </div>
                 </div>
 
+                {/* PILIHAN METODE PEMBAYARAN (Hanya tampil jika priceValue > 0) */}
+                {selectedPlan.priceValue > 0 && (
+                  <div className="space-y-2.5 pt-1">
+                    <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                      Pilih Metode Pembayaran
+                    </label>
+                    
+                    <div className="grid grid-cols-1 gap-2">
+                      {/* Opsi 1: QRIS */}
+                      <label 
+                        onClick={() => setPaymentMethod("QRIS")}
+                        className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+                          paymentMethod === "QRIS"
+                            ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
+                            : "border-slate-200 hover:bg-slate-50"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          checked={paymentMethod === "QRIS"}
+                          onChange={() => setPaymentMethod("QRIS")}
+                          className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+                        />
+                        <div className="flex items-center gap-2 flex-1">
+                          <QrCode className="w-5 h-5 text-emerald-600 shrink-0" />
+                          <div>
+                            <span className="block text-xs font-bold text-slate-900">QRIS BukuLoop (Instan)</span>
+                            <span className="block text-[11px] text-slate-500">Scan dengan e-wallet atau m-banking</span>
+                          </div>
+                        </div>
+                      </label>
+
+                      {/* Opsi 2: Transfer Bank / VA */}
+                      <label 
+                        onClick={() => setPaymentMethod("TRANSFER")}
+                        className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+                          paymentMethod === "TRANSFER"
+                            ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
+                            : "border-slate-200 hover:bg-slate-50"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          checked={paymentMethod === "TRANSFER"}
+                          onChange={() => setPaymentMethod("TRANSFER")}
+                          className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+                        />
+                        <div className="flex items-center gap-2 flex-1">
+                          <CreditCard className="w-5 h-5 text-emerald-600 shrink-0" />
+                          <div>
+                            <span className="block text-xs font-bold text-slate-900">Transfer Bank / Virtual Account</span>
+                            <span className="block text-[11px] text-slate-500">BCA, Mandiri, BNI, BRI</span>
+                          </div>
+                        </div>
+                      </label>
+
+                      {/* Opsi 3: E-Wallet */}
+                      <label 
+                        onClick={() => setPaymentMethod("EWALLET")}
+                        className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+                          paymentMethod === "EWALLET"
+                            ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
+                            : "border-slate-200 hover:bg-slate-50"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          checked={paymentMethod === "EWALLET"}
+                          onChange={() => setPaymentMethod("EWALLET")}
+                          className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+                        />
+                        <div className="flex items-center gap-2 flex-1">
+                          <Wallet className="w-5 h-5 text-emerald-600 shrink-0" />
+                          <div>
+                            <span className="block text-xs font-bold text-slate-900">E-Wallet (GoPay / DANA / OVO / ShopeePay)</span>
+                            <span className="block text-[11px] text-slate-500">Pembayaran instan e-wallet</span>
+                          </div>
+                        </div>
+                      </label>
+                    </div>
+
+                    {/* KOTAK DETAIL SIMULASI PEMBAYARAN */}
+                    <div className="bg-slate-900 text-white rounded-2xl p-4 space-y-3 mt-2 shadow-inner">
+                      {paymentMethod === "QRIS" && (
+                        <div className="text-center space-y-2">
+                          <div className="w-28 h-28 bg-white p-2 rounded-xl mx-auto flex items-center justify-center shadow">
+                            {/* Ilustrasi SVG QR Code Bersih */}
+                            <svg viewBox="0 0 100 100" className="w-full h-full text-slate-900 fill-current">
+                              <path d="M10 10h25v25H10zM15 15v15h15V15H15zM40 10h15v15H40zM65 10h25v25H65zM70 15v15h15V15H70zM10 40h15v15H10zM35 35h15v15H35zM60 40h15v15H60zM85 35h15v15H85zM40 60h15v15H40zM65 65h25v25H65zM70 70v15h15V70H70zM10 65h25v25H10zM15 70v15h15V70H15z" />
+                            </svg>
+                          </div>
+                          <div>
+                            <span className="block font-extrabold text-xs text-emerald-400">QRIS BukuLoop Official</span>
+                            <span className="block text-xs text-slate-200 mt-0.5">Tagihan: <strong className="text-white">{formatIDR(selectedPlan.priceValue)}</strong></span>
+                            <span className="block text-[10px] text-slate-400 mt-1">Scan dengan aplikasi mobile banking atau e-wallet mana saja</span>
+                          </div>
+                        </div>
+                      )}
+
+                      {paymentMethod === "TRANSFER" && (
+                        <div className="space-y-1.5 text-xs">
+                          <div className="flex items-center justify-between text-slate-300">
+                            <span>Bank Tujuan:</span>
+                            <span className="font-bold text-white">BCA / Mandiri Virtual Account</span>
+                          </div>
+                          <div className="flex items-center justify-between text-slate-300">
+                            <span>Nomor VA:</span>
+                            <span className="font-mono font-bold text-emerald-400 tracking-wider">8801 2026 0700 1234</span>
+                          </div>
+                          <div className="flex items-center justify-between text-slate-300">
+                            <span>Atas Nama:</span>
+                            <span className="font-bold text-white">BukuLoop Official</span>
+                          </div>
+                          <div className="flex items-center justify-between text-slate-300 pt-1 border-t border-slate-800">
+                            <span>Total Transfer:</span>
+                            <span className="font-extrabold text-emerald-400">{formatIDR(selectedPlan.priceValue)}</span>
+                          </div>
+                        </div>
+                      )}
+
+                      {paymentMethod === "EWALLET" && (
+                        <div className="space-y-1.5 text-xs">
+                          <div className="flex items-center justify-between text-slate-300">
+                            <span>Layanan E-Wallet:</span>
+                            <span className="font-bold text-white">GoPay / DANA / OVO / ShopeePay</span>
+                          </div>
+                          <div className="flex items-center justify-between text-slate-300">
+                            <span>Nomor Tujuan:</span>
+                            <span className="font-mono font-bold text-emerald-400 tracking-wider">0812-2026-0700</span>
+                          </div>
+                          <div className="flex items-center justify-between text-slate-300">
+                            <span>Atas Nama:</span>
+                            <span className="font-bold text-white">BukuLoop Campus</span>
+                          </div>
+                          <div className="flex items-center justify-between text-slate-300 pt-1 border-t border-slate-800">
+                            <span>Total Pembayaran:</span>
+                            <span className="font-extrabold text-emerald-400">{formatIDR(selectedPlan.priceValue)}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
                 >
                   {isSubmitting ? (
-                    <span>Memproses Permintaan...</span>
+                    <span>Memproses Pembayaran...</span>
                   ) : (
                     <>
-                      <span>Konfirmasi & Aktivasi Paket</span>
+                      <span>{selectedPlan.priceValue > 0 ? "Konfirmasi Pembayaran & Aktivasi" : "Konfirmasi & Aktivasi Paket"}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -543,7 +707,7 @@ export default function PaketMitraClient() {
                 <div className="space-y-1">
                   <h3 className="text-xl font-extrabold text-slate-900">Aktivasi Berhasil Tercatat!</h3>
                   <p className="text-xs sm:text-sm text-slate-600 max-w-xs mx-auto leading-relaxed">
-                    Permintaan aktivasi paket <strong className="text-slate-900">{selectedPlan.name}</strong> berhasil dicatat. Tim BukuLoop akan menghubungi Anda melalui <strong className="text-slate-900">{contactInput || "kontak Anda"}</strong> dalam 1x24 jam.
+                    Permintaan aktivasi paket <strong className="text-slate-900">{selectedPlan.name}</strong> berhasil dicatat beserta metode pembayaran. Tim BukuLoop akan memverifikasi dan menghubungi <strong className="text-slate-900">{contactInput || "kontak Anda"}</strong> dalam 1x24 jam.
                   </p>
                 </div>
                 <div className="pt-4">
