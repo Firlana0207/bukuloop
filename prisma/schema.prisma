@@ -197,3 +197,14 @@ model PackageInquiry {
   @@index([category])
   @@index([createdAt])
 }
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  visitorId String
+  createdAt DateTime @default(now())
+
+  @@index([path])
+  @@index([visitorId])
+  @@index([createdAt])
+}

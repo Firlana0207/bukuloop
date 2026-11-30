@@ -19,7 +19,11 @@ import {
   Clock, 
   AlertCircle,
   ExternalLink,
-  Sparkles
+  Sparkles,
+  BarChart3,
+  Eye,
+  UserCheck,
+  Globe
 } from "lucide-react";
 
 interface UserItem {
@@ -67,6 +71,17 @@ interface PackageInquiryItem {
   createdAt: string;
 }
 
+interface TopPageItem {
+  path: string;
+  label: string;
+  count: number;
+}
+
+interface DailyTrafficItem {
+  label: string;
+  count: number;
+}
+
 interface AdminDashboardClientProps {
   isAuthenticated: boolean;
   stats: {
@@ -80,11 +95,16 @@ interface AdminDashboardClientProps {
     platformFeeTotal: number;
     inquiryPackageTotal: number;
     totalRevenue: number;
+    totalPageViews: number;
+    uniqueVisitors: number;
+    conversionRate: number;
   };
   users: UserItem[];
   listings: ListingItem[];
   transactions: TransactionItem[];
   packageInquiries: PackageInquiryItem[];
+  topPages: TopPageItem[];
+  dailyTraffic: DailyTrafficItem[];
 }
 
 export default function AdminDashboardClient({
@@ -94,12 +114,14 @@ export default function AdminDashboardClient({
   listings,
   transactions,
   packageInquiries,
+  topPages,
+  dailyTraffic,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [pinInput, setPinInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"overview" | "inquiries" | "transactions" | "users">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "analytics" | "inquiries" | "transactions" | "users">("overview");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -381,6 +403,18 @@ export default function AdminDashboardClient({
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab("analytics")}
+            className={`px-5 py-3 font-bold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 ${
+              activeTab === "analytics"
+                ? "border-emerald-600 text-emerald-700 bg-white rounded-t-2xl shadow-sm"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <BarChart3 className="w-4 h-4 text-emerald-600" />
+            <span>📈 Trafik & Konversi Pasar</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab("inquiries")}
             className={`px-5 py-3 font-bold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-colors flex items-center gap-2 ${
               activeTab === "inquiries"
@@ -613,7 +647,149 @@ export default function AdminDashboardClient({
           </div>
         )}
 
-        {/* TAB 2: INQUIRIES */}
+        {/* TAB 2: ANALYTICS (TRAFIK & KONVERSI PASAR) */}
+        {activeTab === "analytics" && (
+          <div className="space-y-8 animate-in fade-in duration-200">
+            
+            {/* 3 Kartu Metrik Trafik */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                    <Eye className="w-6 h-6" />
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">
+                    Page Views
+                  </span>
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Kunjungan Halaman</span>
+                  <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{stats.totalPageViews}</h3>
+                  <p className="text-xs text-slate-500 mt-1">Akumulasi seluruh kunjungan publik</p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                    <Globe className="w-6 h-6" />
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">
+                    Unique Visitors
+                  </span>
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pengunjung Unik</span>
+                  <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{stats.uniqueVisitors}</h3>
+                  <p className="text-xs text-slate-500 mt-1">Berdasarkan anonim visitor ID</p>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-3xl p-6 border border-emerald-300 ring-2 ring-emerald-500/10 shadow-sm flex flex-col justify-between space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-sm">
+                    <UserCheck className="w-6 h-6" />
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                    Conversion Rate
+                  </span>
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Tingkat Konversi Pendaftar</span>
+                  <h3 className="text-3xl font-extrabold text-emerald-700 mt-1">{stats.conversionRate}%</h3>
+                  <p className="text-xs text-slate-500 mt-1">Mahasiswa terdaftar / Pengunjung unik</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Grafik Kunjungan 7 Hari Terakhir & Halaman Terpopuler */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              {/* Grafik Bar 7 Hari Terakhir */}
+              <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1">
+                    <BarChart3 className="w-3.5 h-3.5" />
+                    <span>Statistik 7 Hari Terakhir</span>
+                  </div>
+                  <h3 className="text-xl font-extrabold text-slate-900">Grafik Kunjungan Website Harian</h3>
+                  <p className="text-xs text-slate-500">Tren trafik pengunjung dalam seminggu terakhir</p>
+                </div>
+
+                {dailyTraffic.length === 0 ? (
+                  <div className="text-center py-12 text-slate-400 text-xs">Belum ada data trafik harian.</div>
+                ) : (
+                  <div className="pt-6 pb-2">
+                    {/* Visualisasi Bar Chart */}
+                    <div className="h-56 flex items-end justify-between gap-2 sm:gap-4 border-b border-slate-100 pb-2">
+                      {(() => {
+                        const maxCount = Math.max(...dailyTraffic.map(d => d.count), 5);
+                        return dailyTraffic.map((item, idx) => {
+                          const heightPct = Math.max(Math.round((item.count / maxCount) * 100), 8);
+                          return (
+                            <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group relative">
+                              {/* Tooltip */}
+                              <div className="absolute -top-10 bg-slate-900 text-white text-[10px] py-1 px-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md z-10">
+                                {item.count} kunjungan
+                              </div>
+                              <span className="text-[10px] font-bold text-slate-600 mb-1">{item.count}</span>
+                              <div 
+                                style={{ height: `${heightPct}%` }}
+                                className="w-full max-w-[40px] bg-gradient-to-t from-emerald-700 to-emerald-500 rounded-t-xl transition-all duration-300 group-hover:from-emerald-800 group-hover:to-emerald-400 shadow-sm"
+                              />
+                            </div>
+                          );
+                        });
+                      })()}
+                    </div>
+
+                    <div className="flex justify-between items-center pt-3 text-[11px] font-semibold text-slate-500 px-1">
+                      {dailyTraffic.map((item, idx) => (
+                        <div key={idx} className="text-center flex-1 truncate px-0.5">
+                          {item.label}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Halaman Paling Ramai */}
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6 flex flex-col justify-between">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1">
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>Halaman Terpopuler</span>
+                  </div>
+                  <h3 className="text-xl font-extrabold text-slate-900">Top 5 Halaman</h3>
+                  <p className="text-xs text-slate-500">Destinasi favorit pengunjung</p>
+                </div>
+
+                {topPages.length === 0 ? (
+                  <div className="text-center py-10 text-slate-400 text-xs">Belum ada data halaman dikunjungi.</div>
+                ) : (
+                  <div className="space-y-3.5 my-auto">
+                    {topPages.map((page, idx) => (
+                      <div key={idx} className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div className="space-y-0.5 truncate pr-2">
+                          <span className="block text-xs font-extrabold text-slate-900">{page.label}</span>
+                          <span className="block text-[10px] text-slate-400 font-mono truncate">{page.path}</span>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs shrink-0">
+                          {page.count} views
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+            </div>
+
+          </div>
+        )}
+
+        {/* TAB 3: INQUIRIES */}
         {activeTab === "inquiries" && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
             <h3 className="text-xl font-extrabold text-slate-900">Semua Pengajuan Paket Mahasiswa & Mitra B2B</h3>
@@ -662,7 +838,7 @@ export default function AdminDashboardClient({
           </div>
         )}
 
-        {/* TAB 3: TRANSACTIONS */}
+        {/* TAB 4: TRANSACTIONS */}
         {activeTab === "transactions" && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
             <h3 className="text-xl font-extrabold text-slate-900">Semua Transaksi COD & QRIS</h3>
@@ -720,7 +896,7 @@ export default function AdminDashboardClient({
           </div>
         )}
 
-        {/* TAB 4: USERS */}
+        {/* TAB 5: USERS */}
         {activeTab === "users" && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
             <h3 className="text-xl font-extrabold text-slate-900">Semua Mahasiswa Terdaftar</h3>
