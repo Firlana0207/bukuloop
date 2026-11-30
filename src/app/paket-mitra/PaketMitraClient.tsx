@@ -24,6 +24,7 @@ interface PlanItem {
   name: string;
   category: "student" | "merchant";
   price: string;
+  priceValue: number;
   badge?: string;
   description: string;
   features: string[];
@@ -46,6 +47,7 @@ export default function PaketMitraClient() {
       name: "Gratis (Basic)",
       category: "student",
       price: "Rp0 / selamanya",
+      priceValue: 0,
       description: "Ideal untuk mahasiswa yang ingin menjual buku & alat kuliah sesekali.",
       features: [
         "Maksimal 3 iklan aktif bersamaan",
@@ -60,6 +62,7 @@ export default function PaketMitraClient() {
       name: "Boost Iklan Satuan",
       category: "student",
       price: "Rp5.000 / 7 hari",
+      priceValue: 5000,
       badge: "Direkomendasikan",
       description: "Sangat ampuh untuk buku teks harga tinggi & minggu awal kuliah.",
       features: [
@@ -76,6 +79,7 @@ export default function PaketMitraClient() {
       name: "BukuLoop Plus",
       category: "student",
       price: "Rp15.000 / bulan",
+      priceValue: 15000,
       badge: "PALING POPULER",
       description: "Solusi lengkap mahasiswa aktif untuk cuan maksimal & belanja hemat.",
       features: [
@@ -95,6 +99,7 @@ export default function PaketMitraClient() {
       name: "Mitra Katalog Kampus",
       category: "merchant",
       price: "Rp99.000 / bulan",
+      priceValue: 99000,
       description: "Tampilkan produk & jasa usaha Anda langsung ke layar ribuan mahasiswa.",
       features: [
         "Akun bisnis berlabel resmi 'Mitra Resmi' di direktori kampus",
@@ -109,6 +114,7 @@ export default function PaketMitraClient() {
       name: "Mitra Sponsor Kode MK",
       category: "merchant",
       price: "Rp249.000 / bulan",
+      priceValue: 249000,
       badge: "TERLARIS B2B",
       description: "Dominasi halaman mata kuliah ketika stok buku preloved sedang kosong.",
       features: [
@@ -158,13 +164,6 @@ export default function PaketMitraClient() {
     if (!selectedPlan) return;
     setIsSubmitting(true);
 
-    // Parse priceValue from price string Cth: "Rp15.000 / bulan" -> 15000, "Rp0 / selamanya" -> 0, "Rp249.000 / bulan" -> 249000
-    let numericVal = 0;
-    const cleanPriceStr = selectedPlan.price.replace(/[^\d]/g, "");
-    if (cleanPriceStr) {
-      numericVal = parseInt(cleanPriceStr, 10);
-    }
-
     try {
       const res = await fetch("/api/package-inquiries", {
         method: "POST",
@@ -173,7 +172,7 @@ export default function PaketMitraClient() {
           packageName: selectedPlan.name,
           category: selectedPlan.category === "student" ? "B2C" : "B2B",
           priceLabel: selectedPlan.price,
-          priceValue: numericVal,
+          priceValue: selectedPlan.priceValue,
           applicantName: nameInput,
           contact: contactInput,
           notes: `Dipilih dari halaman /paket-mitra (${selectedPlan.id})`,
