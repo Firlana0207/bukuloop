@@ -209,6 +209,8 @@ export default function PaketMitraClient() {
     return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(val);
   };
 
+  const isPaid = selectedPlan ? selectedPlan.priceValue > 0 : false;
+
   return (
     <div className="bg-slate-50 text-slate-900 pb-16 w-full">
       {/* Hero Section */}
@@ -464,263 +466,316 @@ export default function PaketMitraClient() {
 
       </div>
 
-      {/* MODAL INTERAKTIF SIMULASI PENDAFTARAN / AKTIVASI */}
+      {/* MODAL INTERAKTIF SIMULASI PENDAFTARAN / AKTIVASI (LAYOUT 2 KOLOM MELEBAR) */}
       {isModalOpen && selectedPlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative space-y-5 my-8">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors z-10"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {!successMessage ? (
-              <form onSubmit={handleConfirmActivation} className="space-y-4">
-                <div>
-                  <div className="inline-block px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase mb-2">
-                    {selectedPlan.category === "student" ? "Paket Mahasiswa" : "Mitra Usaha B2B"}
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900">Aktivasi {selectedPlan.name}</h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Lengkapi data diri dan pilih metode pembayaran untuk melanjutkan.
-                  </p>
+          <div className={`w-full ${isPaid ? "max-w-3xl lg:max-w-4xl" : "max-w-lg"} max-h-[92vh] flex flex-col overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-100 relative my-auto`}>
+            
+            {/* Header Tetap */}
+            <div className="shrink-0 flex items-start justify-between px-6 py-4 border-b border-slate-100 bg-white z-10">
+              <div>
+                <div className="inline-block px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase mb-1">
+                  {selectedPlan.category === "student" ? "Paket Mahasiswa" : "Mitra Usaha B2B"}
                 </div>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900">Aktivasi {selectedPlan.name}</h3>
+                <p className="text-xs text-slate-500">Lengkapi data diri dan rincian aktivasi paket.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">Nama Paket:</span>
-                    <span className="font-bold text-slate-900">{selectedPlan.name}</span>
-                  </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">Harga / Ketentuan:</span>
-                    <span className="font-extrabold text-emerald-700">{selectedPlan.price}</span>
-                  </div>
-                  {selectedPlan.category === "student" && (
-                    <div className="flex justify-between text-xs pt-1 border-t border-slate-200/60">
-                      <span className="text-slate-500">Biaya COD:</span>
-                      <span className="font-semibold text-slate-800">
-                        {selectedPlan.id === "student-plus" ? "Bebas Biaya (Rp0)" : "Rp3.000 / transaksi"}
-                      </span>
+            {/* Isi Form / Konten (Scrollable) */}
+            <div className="flex-1 overflow-y-auto px-6 py-5 bg-slate-50/50">
+              {!successMessage ? (
+                <form id="activation-form" onSubmit={handleConfirmActivation} className="space-y-4">
+                  {isPaid ? (
+                    // LAYOUT 2 KOLOM (Untuk Paket Berbayar)
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                      
+                      {/* KOLOM KIRI: Rincian Paket & Data Pemohon */}
+                      <div className="space-y-4">
+                        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+                          <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Ringkasan Paket</span>
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-500">Nama Paket:</span>
+                            <span className="font-bold text-slate-900">{selectedPlan.name}</span>
+                          </div>
+                          <div className="flex justify-between text-xs">
+                            <span className="text-slate-500">Harga / Ketentuan:</span>
+                            <span className="font-extrabold text-emerald-700">{selectedPlan.price}</span>
+                          </div>
+                          {selectedPlan.category === "student" && (
+                            <div className="flex justify-between text-xs pt-1 border-t border-slate-100">
+                              <span className="text-slate-500">Biaya COD:</span>
+                              <span className="font-semibold text-slate-800">
+                                {selectedPlan.id === "student-plus" ? "Bebas Biaya (Rp0)" : "Rp3.000 / transaksi"}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="space-y-3 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              Nama Lengkap / Nama Usaha
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={nameInput}
+                              onChange={(e) => setNameInput(e.target.value)}
+                              placeholder="Cth: Budi Santoso / Fotokopi Berkah"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              Nomor WhatsApp / Email (.ac.id)
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={contactInput}
+                              onChange={(e) => setContactInput(e.target.value)}
+                              placeholder="Cth: 081234567890 / budi@ui.ac.id"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* KOLOM KANAN: Metode & Instruksi Pembayaran */}
+                      <div className="space-y-4 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                        <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Metode Pembayaran</span>
+                        
+                        <div className="grid grid-cols-1 gap-2">
+                          <label 
+                            onClick={() => setPaymentMethod("QRIS")}
+                            className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
+                              paymentMethod === "QRIS"
+                                ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
+                                : "border-slate-200 hover:bg-slate-50"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="paymentMethod"
+                              checked={paymentMethod === "QRIS"}
+                              onChange={() => setPaymentMethod("QRIS")}
+                              className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+                            />
+                            <div className="flex items-center gap-2 flex-1">
+                              <QrCode className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <span className="text-xs font-bold text-slate-900">QRIS BukuLoop (Instan)</span>
+                            </div>
+                          </label>
+
+                          <label 
+                            onClick={() => setPaymentMethod("TRANSFER")}
+                            className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
+                              paymentMethod === "TRANSFER"
+                                ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
+                                : "border-slate-200 hover:bg-slate-50"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="paymentMethod"
+                              checked={paymentMethod === "TRANSFER"}
+                              onChange={() => setPaymentMethod("TRANSFER")}
+                              className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+                            />
+                            <div className="flex items-center gap-2 flex-1">
+                              <CreditCard className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <span className="text-xs font-bold text-slate-900">Transfer Bank / VA</span>
+                            </div>
+                          </label>
+
+                          <label 
+                            onClick={() => setPaymentMethod("EWALLET")}
+                            className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
+                              paymentMethod === "EWALLET"
+                                ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
+                                : "border-slate-200 hover:bg-slate-50"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="paymentMethod"
+                              checked={paymentMethod === "EWALLET"}
+                              onChange={() => setPaymentMethod("EWALLET")}
+                              className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+                            />
+                            <div className="flex items-center gap-2 flex-1">
+                              <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <span className="text-xs font-bold text-slate-900">E-Wallet (GoPay/OVO/DANA)</span>
+                            </div>
+                          </label>
+                        </div>
+
+                        {/* Kotak Detail Pembayaran Kompak */}
+                        <div className="bg-slate-900 text-white rounded-2xl p-3.5 space-y-2 shadow-inner">
+                          {paymentMethod === "QRIS" && (
+                            <div className="flex items-center gap-3">
+                              <div className="w-20 h-20 bg-white p-1.5 rounded-xl shrink-0 flex items-center justify-center">
+                                <svg viewBox="0 0 100 100" className="w-full h-full text-slate-900 fill-current">
+                                  <path d="M10 10h25v25H10zM15 15v15h15V15H15zM40 10h15v15H40zM65 10h25v25H65zM70 15v15h15V15H70zM10 40h15v15H10zM35 35h15v15H35zM60 40h15v15H60zM85 35h15v15H85zM40 60h15v15H40zM65 65h25v25H65zM70 70v15h15V70H70zM10 65h25v25H10zM15 70v15h15V70H15z" />
+                                </svg>
+                              </div>
+                              <div className="space-y-0.5 text-xs">
+                                <span className="font-extrabold text-emerald-400 block">QRIS BukuLoop Official</span>
+                                <span className="text-slate-200 block">Tagihan: <strong className="text-white">{formatIDR(selectedPlan.priceValue)}</strong></span>
+                                <span className="text-[10px] text-slate-400 block leading-tight">Scan dengan m-banking atau e-wallet apa saja</span>
+                              </div>
+                            </div>
+                          )}
+
+                          {paymentMethod === "TRANSFER" && (
+                            <div className="space-y-1 text-xs">
+                              <div className="flex justify-between text-slate-300">
+                                <span>Bank / VA:</span>
+                                <span className="font-bold text-white">BCA / Mandiri VA</span>
+                              </div>
+                              <div className="flex justify-between text-slate-300">
+                                <span>No VA:</span>
+                                <span className="font-mono font-bold text-emerald-400">8801 2026 0700 1234</span>
+                              </div>
+                              <div className="flex justify-between text-slate-300 pt-1 border-t border-slate-800">
+                                <span>Total:</span>
+                                <span className="font-extrabold text-emerald-400">{formatIDR(selectedPlan.priceValue)}</span>
+                              </div>
+                            </div>
+                          )}
+
+                          {paymentMethod === "EWALLET" && (
+                            <div className="space-y-1 text-xs">
+                              <div className="flex justify-between text-slate-300">
+                                <span>E-Wallet:</span>
+                                <span className="font-bold text-white">GoPay / OVO / DANA</span>
+                              </div>
+                              <div className="flex justify-between text-slate-300">
+                                <span>Nomor:</span>
+                                <span className="font-mono font-bold text-emerald-400">0812-2026-0700</span>
+                              </div>
+                              <div className="flex justify-between text-slate-300 pt-1 border-t border-slate-800">
+                                <span>Total:</span>
+                                <span className="font-extrabold text-emerald-400">{formatIDR(selectedPlan.priceValue)}</span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
                     </div>
-                  )}
-                </div>
-
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Nama Lengkap / Nama Usaha
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={nameInput}
-                      onChange={(e) => setNameInput(e.target.value)}
-                      placeholder="Cth: Budi Santoso / Fotokopi Berkah Jaya"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Nomor WhatsApp / Email (.ac.id)
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={contactInput}
-                      onChange={(e) => setContactInput(e.target.value)}
-                      placeholder="Cth: 081234567890 / budi@ui.ac.id"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                </div>
-
-                {/* PILIHAN METODE PEMBAYARAN (Hanya tampil jika priceValue > 0) */}
-                {selectedPlan.priceValue > 0 && (
-                  <div className="space-y-2.5 pt-1">
-                    <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                      Pilih Metode Pembayaran
-                    </label>
-                    
-                    <div className="grid grid-cols-1 gap-2">
-                      {/* Opsi 1: QRIS */}
-                      <label 
-                        onClick={() => setPaymentMethod("QRIS")}
-                        className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
-                          paymentMethod === "QRIS"
-                            ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
-                            : "border-slate-200 hover:bg-slate-50"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          checked={paymentMethod === "QRIS"}
-                          onChange={() => setPaymentMethod("QRIS")}
-                          className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
-                        />
-                        <div className="flex items-center gap-2 flex-1">
-                          <QrCode className="w-5 h-5 text-emerald-600 shrink-0" />
-                          <div>
-                            <span className="block text-xs font-bold text-slate-900">QRIS BukuLoop (Instan)</span>
-                            <span className="block text-[11px] text-slate-500">Scan dengan e-wallet atau m-banking</span>
-                          </div>
-                        </div>
-                      </label>
-
-                      {/* Opsi 2: Transfer Bank / VA */}
-                      <label 
-                        onClick={() => setPaymentMethod("TRANSFER")}
-                        className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
-                          paymentMethod === "TRANSFER"
-                            ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
-                            : "border-slate-200 hover:bg-slate-50"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          checked={paymentMethod === "TRANSFER"}
-                          onChange={() => setPaymentMethod("TRANSFER")}
-                          className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
-                        />
-                        <div className="flex items-center gap-2 flex-1">
-                          <CreditCard className="w-5 h-5 text-emerald-600 shrink-0" />
-                          <div>
-                            <span className="block text-xs font-bold text-slate-900">Transfer Bank / Virtual Account</span>
-                            <span className="block text-[11px] text-slate-500">BCA, Mandiri, BNI, BRI</span>
-                          </div>
-                        </div>
-                      </label>
-
-                      {/* Opsi 3: E-Wallet */}
-                      <label 
-                        onClick={() => setPaymentMethod("EWALLET")}
-                        className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
-                          paymentMethod === "EWALLET"
-                            ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
-                            : "border-slate-200 hover:bg-slate-50"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          checked={paymentMethod === "EWALLET"}
-                          onChange={() => setPaymentMethod("EWALLET")}
-                          className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
-                        />
-                        <div className="flex items-center gap-2 flex-1">
-                          <Wallet className="w-5 h-5 text-emerald-600 shrink-0" />
-                          <div>
-                            <span className="block text-xs font-bold text-slate-900">E-Wallet (GoPay / DANA / OVO / ShopeePay)</span>
-                            <span className="block text-[11px] text-slate-500">Pembayaran instan e-wallet</span>
-                          </div>
-                        </div>
-                      </label>
-                    </div>
-
-                    {/* KOTAK DETAIL SIMULASI PEMBAYARAN */}
-                    <div className="bg-slate-900 text-white rounded-2xl p-4 space-y-3 mt-2 shadow-inner">
-                      {paymentMethod === "QRIS" && (
-                        <div className="text-center space-y-2">
-                          <div className="w-28 h-28 bg-white p-2 rounded-xl mx-auto flex items-center justify-center shadow">
-                            {/* Ilustrasi SVG QR Code Bersih */}
-                            <svg viewBox="0 0 100 100" className="w-full h-full text-slate-900 fill-current">
-                              <path d="M10 10h25v25H10zM15 15v15h15V15H15zM40 10h15v15H40zM65 10h25v25H65zM70 15v15h15V15H70zM10 40h15v15H10zM35 35h15v15H35zM60 40h15v15H60zM85 35h15v15H85zM40 60h15v15H40zM65 65h25v25H65zM70 70v15h15V70H70zM10 65h25v25H10zM15 70v15h15V70H15z" />
-                            </svg>
-                          </div>
-                          <div>
-                            <span className="block font-extrabold text-xs text-emerald-400">QRIS BukuLoop Official</span>
-                            <span className="block text-xs text-slate-200 mt-0.5">Tagihan: <strong className="text-white">{formatIDR(selectedPlan.priceValue)}</strong></span>
-                            <span className="block text-[10px] text-slate-400 mt-1">Scan dengan aplikasi mobile banking atau e-wallet mana saja</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {paymentMethod === "TRANSFER" && (
-                        <div className="space-y-1.5 text-xs">
-                          <div className="flex items-center justify-between text-slate-300">
-                            <span>Bank Tujuan:</span>
-                            <span className="font-bold text-white">BCA / Mandiri Virtual Account</span>
-                          </div>
-                          <div className="flex items-center justify-between text-slate-300">
-                            <span>Nomor VA:</span>
-                            <span className="font-mono font-bold text-emerald-400 tracking-wider">8801 2026 0700 1234</span>
-                          </div>
-                          <div className="flex items-center justify-between text-slate-300">
-                            <span>Atas Nama:</span>
-                            <span className="font-bold text-white">BukuLoop Official</span>
-                          </div>
-                          <div className="flex items-center justify-between text-slate-300 pt-1 border-t border-slate-800">
-                            <span>Total Transfer:</span>
-                            <span className="font-extrabold text-emerald-400">{formatIDR(selectedPlan.priceValue)}</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {paymentMethod === "EWALLET" && (
-                        <div className="space-y-1.5 text-xs">
-                          <div className="flex items-center justify-between text-slate-300">
-                            <span>Layanan E-Wallet:</span>
-                            <span className="font-bold text-white">GoPay / DANA / OVO / ShopeePay</span>
-                          </div>
-                          <div className="flex items-center justify-between text-slate-300">
-                            <span>Nomor Tujuan:</span>
-                            <span className="font-mono font-bold text-emerald-400 tracking-wider">0812-2026-0700</span>
-                          </div>
-                          <div className="flex items-center justify-between text-slate-300">
-                            <span>Atas Nama:</span>
-                            <span className="font-bold text-white">BukuLoop Campus</span>
-                          </div>
-                          <div className="flex items-center justify-between text-slate-300 pt-1 border-t border-slate-800">
-                            <span>Total Pembayaran:</span>
-                            <span className="font-extrabold text-emerald-400">{formatIDR(selectedPlan.priceValue)}</span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
-                >
-                  {isSubmitting ? (
-                    <span>Memproses Pembayaran...</span>
                   ) : (
-                    <>
-                      <span>{selectedPlan.priceValue > 0 ? "Konfirmasi Pembayaran & Aktivasi" : "Konfirmasi & Aktivasi Paket"}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
+                    // LAYOUT 1 KOLOM (Untuk Paket Gratis Rp0)
+                    <div className="space-y-4 max-w-sm mx-auto">
+                      <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-500">Nama Paket:</span>
+                          <span className="font-bold text-slate-900">{selectedPlan.name}</span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-500">Harga / Ketentuan:</span>
+                          <span className="font-extrabold text-emerald-700">{selectedPlan.price}</span>
+                        </div>
+                        <div className="flex justify-between text-xs pt-1 border-t border-slate-100">
+                          <span className="text-slate-500">Biaya COD:</span>
+                          <span className="font-semibold text-slate-800">Rp3.000 / transaksi</span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Nama Lengkap / Nama Usaha
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={nameInput}
+                            onChange={(e) => setNameInput(e.target.value)}
+                            placeholder="Cth: Budi Santoso"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Nomor WhatsApp / Email (.ac.id)
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={contactInput}
+                            onChange={(e) => setContactInput(e.target.value)}
+                            placeholder="Cth: budi@ui.ac.id"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   )}
-                </button>
-              </form>
-            ) : (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
-                  <CheckCircle2 className="w-10 h-10" />
+                </form>
+              ) : (
+                <div className="text-center py-8 space-y-4 max-w-sm mx-auto">
+                  <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                    <CheckCircle2 className="w-10 h-10" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-xl font-extrabold text-slate-900">Aktivasi Berhasil Tercatat!</h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      Permintaan aktivasi paket <strong className="text-slate-900">{selectedPlan.name}</strong> berhasil dicatat. Tim BukuLoop akan menghubungi <strong className="text-slate-900">{contactInput || "kontak Anda"}</strong> dalam 1x24 jam.
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  <h3 className="text-xl font-extrabold text-slate-900">Aktivasi Berhasil Tercatat!</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 max-w-xs mx-auto leading-relaxed">
-                    Permintaan aktivasi paket <strong className="text-slate-900">{selectedPlan.name}</strong> berhasil dicatat beserta metode pembayaran. Tim BukuLoop akan memverifikasi dan menghubungi <strong className="text-slate-900">{contactInput || "kontak Anda"}</strong> dalam 1x24 jam.
-                  </p>
-                </div>
-                <div className="pt-4">
+              )}
+            </div>
+
+            {/* Footer Tetap */}
+            <div className="shrink-0 flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/70 z-10">
+              {!successMessage ? (
+                <>
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition-colors"
+                    className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors"
                   >
-                    Kembali ke Halaman Paket
+                    Batal
                   </button>
-                </div>
-              </div>
-            )}
+                  <button
+                    type="submit"
+                    form="activation-form"
+                    disabled={isSubmitting}
+                    className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
+                  >
+                    {isSubmitting ? (
+                      <span>Memproses...</span>
+                    ) : (
+                      <>
+                        <span>{isPaid ? "Konfirmasi Pembayaran & Aktivasi" : "Konfirmasi & Aktivasi Paket"}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition-colors"
+                >
+                  Kembali ke Halaman Paket
+                </button>
+              )}
+            </div>
+
           </div>
         </div>
       )}
