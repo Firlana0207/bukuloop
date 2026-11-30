@@ -153,13 +153,44 @@ export default function PaketMitraClient() {
     setIsModalOpen(true);
   };
 
-  const handleConfirmActivation = (e: React.FormEvent) => {
+  const handleConfirmActivation = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedPlan) return;
     setIsSubmitting(true);
-    setTimeout(() => {
+
+    // Parse priceValue from price string Cth: "Rp15.000 / bulan" -> 15000, "Rp0 / selamanya" -> 0, "Rp249.000 / bulan" -> 249000
+    let numericVal = 0;
+    const cleanPriceStr = selectedPlan.price.replace(/[^\d]/g, "");
+    if (cleanPriceStr) {
+      numericVal = parseInt(cleanPriceStr, 10);
+    }
+
+    try {
+      const res = await fetch("/api/package-inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packageName: selectedPlan.name,
+          category: selectedPlan.category === "student" ? "B2C" : "B2B",
+          priceLabel: selectedPlan.price,
+          priceValue: numericVal,
+          applicantName: nameInput,
+          contact: contactInput,
+          notes: `Dipilih dari halaman /paket-mitra (${selectedPlan.id})`,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Gagal menyimpan pengajuan paket.");
+      }
+
       setIsSubmitting(false);
       setSuccessMessage(true);
-    }, 600);
+    } catch (err) {
+      console.error(err);
+      setIsSubmitting(false);
+      alert("Terjadi kesalahan saat menyimpan pengajuan. Silakan coba lagi.");
+    }
   };
 
   return (

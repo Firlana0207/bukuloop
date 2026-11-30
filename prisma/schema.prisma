@@ -182,3 +182,18 @@ model PromoBanner {
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
 }
+
+model PackageInquiry {
+  id            String   @id @default(cuid())
+  packageName   String
+  category      String   // B2C (student) atau B2B (merchant)
+  priceLabel    String
+  priceValue    Int
+  applicantName String
+  contact       String
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  @@index([category])
+  @@index([createdAt])
+}
