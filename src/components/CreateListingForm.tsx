@@ -45,6 +45,8 @@ export function CreateListingForm() {
     },
   });
 
+  const isBookCategory = formData.category === "BUKU_TEKS" || formData.category === "MODUL_DIKTAT";
+
   useEffect(() => {
     fetchCampuses();
   }, []);
@@ -77,6 +79,19 @@ export function CreateListingForm() {
       ...prev,
       campusId,
       codPointId: c?.codPoints[0]?.id || "",
+    }));
+  };
+
+  const handleCategoryChange = (newCategory: string) => {
+    const isNewBook = newCategory === "BUKU_TEKS" || newCategory === "MODUL_DIKTAT";
+    setFormData((prev) => ({
+      ...prev,
+      category: newCategory,
+      images: {
+        FRONT: isNewBook ? "/images/presets/ekonomi-front.svg" : "/images/presets/kalkulator-front.svg",
+        BACK_SPINE: isNewBook ? "/images/presets/ekonomi-back.svg" : "/images/presets/kalkulator-back.svg",
+        INSIDE_PAGES: isNewBook ? "/images/presets/ekonomi-inside.svg" : "/images/presets/kalkulator-inside.svg",
+      },
     }));
   };
 
@@ -131,8 +146,18 @@ export function CreateListingForm() {
     setLoading(true);
 
     try {
+      let finalCourseCode = formData.courseCode.trim();
+      let finalCourseName = formData.courseName.trim();
+
+      if (!isBookCategory) {
+        if (!finalCourseCode) finalCourseCode = "UMUM";
+        if (!finalCourseName) finalCourseName = "Perlengkapan Kuliah Umum";
+      }
+
       const payload = {
         ...formData,
+        courseCode: finalCourseCode,
+        courseName: finalCourseName,
         semester: Number(formData.semester),
         originalPrice: Number(formData.originalPrice),
         price: Number(formData.price),
@@ -176,7 +201,7 @@ export function CreateListingForm() {
           Formulir Listing Preloved Mahasiswa
         </h1>
         <p className="text-xs sm:text-sm text-stone-500 mt-1">
-          Wajib menyertakan kode mata kuliah dan 3 sudut foto kondisi fisik agar mahasiswa lain percaya.
+          Unggah foto langsung dari perangkatmu dan isi informasi akademik atau perlengkapan kuliah.
         </p>
       </div>
 
@@ -196,31 +221,38 @@ export function CreateListingForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1">
-                Kode Mata Kuliah (Kode MK) *
+                Kode Mata Kuliah (Kode MK) {isBookCategory ? "*" : ""}
               </label>
               <input
                 type="text"
-                required
-                placeholder="misal: EKO101, IF2120, PA401"
+                required={isBookCategory}
+                placeholder={isBookCategory ? "misal: EKO101, IF2120" : "misal: UMUM atau kosongkan"}
                 value={formData.courseCode}
                 onChange={(e) => setFormData({ ...formData, courseCode: e.target.value.toUpperCase() })}
                 className="w-full px-3.5 py-2.5 bg-stone-50 focus:bg-white text-sm rounded-xl border border-stone-300 focus:border-emerald-500 outline-none uppercase font-mono font-bold"
               />
-              <span className="text-[11px] text-stone-400 mt-1 block">Digunakan mahasiswa untuk pencarian cepat.</span>
+              <span className="text-[11px] text-stone-400 mt-1 block">
+                {isBookCategory
+                  ? "Digunakan mahasiswa untuk pencarian cepat."
+                  : "Opsional — kosongkan jika untuk umum"}
+              </span>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1">
-                Nama Mata Kuliah *
+                Nama Mata Kuliah {isBookCategory ? "*" : ""}
               </label>
               <input
                 type="text"
-                required
-                placeholder="misal: Pengantar Ilmu Ekonomi Mikro"
+                required={isBookCategory}
+                placeholder={isBookCategory ? "misal: Pengantar Ilmu Ekonomi Mikro" : "misal: Perlengkapan Kuliah Umum"}
                 value={formData.courseName}
                 onChange={(e) => setFormData({ ...formData, courseName: e.target.value })}
                 className="w-full px-3.5 py-2.5 bg-stone-50 focus:bg-white text-sm rounded-xl border border-stone-300 focus:border-emerald-500 outline-none"
               />
+              {!isBookCategory && (
+                <span className="text-[11px] text-stone-400 mt-1 block">Opsional — kosongkan jika untuk umum</span>
+              )}
             </div>
           </div>
 
@@ -231,7 +263,7 @@ export function CreateListingForm() {
             <input
               type="text"
               required
-              placeholder="misal: Buku Teks Ekonometrika Mankiw Edisi Terbaru + Catatan Kuliah"
+              placeholder="misal: Kalkulator Ilmiah Casio fx-991EX Mulus & Berfungsi Normal"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               className="w-full px-3.5 py-2.5 bg-stone-50 focus:bg-white text-sm rounded-xl border border-stone-300 focus:border-emerald-500 outline-none"
@@ -245,7 +277,7 @@ export function CreateListingForm() {
               </label>
               <select
                 value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 className="w-full px-3 py-2.5 bg-stone-50 text-sm rounded-xl border border-stone-300 focus:border-emerald-500 outline-none"
               >
                 {CATEGORIES.map((cat) => (
@@ -275,11 +307,11 @@ export function CreateListingForm() {
 
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1">
-                Pengarang / Penerbit
+                {isBookCategory ? "Pengarang / Penerbit" : "Merek / Tipe Barang (Opsional)"}
               </label>
               <input
                 type="text"
-                placeholder="misal: Erlangga / N. Gregory Mankiw"
+                placeholder={isBookCategory ? "misal: Erlangga / N. Gregory Mankiw" : "misal: Casio fx-991EX / Jas Lab OneMed"}
                 value={formData.authorOrPublisher}
                 onChange={(e) => setFormData({ ...formData, authorOrPublisher: e.target.value })}
                 className="w-full px-3.5 py-2.5 bg-stone-50 text-sm rounded-xl border border-stone-300 focus:border-emerald-500 outline-none"
@@ -296,7 +328,7 @@ export function CreateListingForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-stone-700 mb-1">
-                Kondisi Fisik Buku/Barang *
+                Kondisi Fisik Barang *
               </label>
               <select
                 value={formData.condition}
@@ -317,7 +349,7 @@ export function CreateListingForm() {
               </label>
               <input
                 type="text"
-                placeholder="misal: Ada sedikit coretan pensil di halaman 20"
+                placeholder="misal: Ada sedikit coretan pensil di halaman 20 / Berfungsi normal"
                 value={formData.conditionNote}
                 onChange={(e) => setFormData({ ...formData, conditionNote: e.target.value })}
                 className="w-full px-3.5 py-2.5 bg-stone-50 text-sm rounded-xl border border-stone-300 focus:border-emerald-500 outline-none"
@@ -462,7 +494,7 @@ export function CreateListingForm() {
                 Highlight Listing (Tampil di Urutan Teratas)
               </div>
               <p className="text-xs text-amber-800">
-                Produkmu akan diberi lencana emas dan diprioritaskan pada pencarian Kode MK.
+                Produkmu akan diberi lencana emas dan diprioritaskan pada pencarian.
               </p>
             </div>
             <input
@@ -479,10 +511,13 @@ export function CreateListingForm() {
             5. Tiga (3) Sudut Foto Wajib Kondisi Fisik
           </h3>
           <p className="text-xs text-stone-500">
-            BukuLoop mewajibkan 3 foto agar pembeli dapat melihat sampul depan, punggung/belakang, dan halaman dalam.
+            {isBookCategory
+              ? "BukuLoop mewajibkan 3 foto agar pembeli dapat melihat sampul depan, punggung/belakang, dan halaman dalam."
+              : "Unggah 3 sudut foto kondisi fisik barang agar pembeli semakin yakin."}
           </p>
 
           <ImageUploadPreset
+            category={formData.category}
             images={formData.images}
             onChange={(images) => setFormData({ ...formData, images })}
           />
