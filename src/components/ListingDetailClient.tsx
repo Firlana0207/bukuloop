@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useTransition, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -23,6 +23,9 @@ import {
   Clock,
   Banknote,
   QrCode,
+  Maximize2,
+  X,
+  ChevronLeft,
 } from "lucide-react";
 
 interface ListingDetailClientProps {
@@ -33,6 +36,7 @@ interface ListingDetailClientProps {
 export function ListingDetailClient({ listing, currentUser }: ListingDetailClientProps) {
   const router = useRouter();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -62,6 +66,27 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
 
   const campusCodPoints = listing.campus?.codPoints || [listing.codPoint];
   const hasQris = Boolean(listing.qrisImage);
+
+  // Handle ESC key for Lightbox
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsLightboxOpen(false);
+      } else if (e.key === "ArrowRight" && isLightboxOpen) {
+        setSelectedImageIndex((prev) => (prev + 1) % images.length);
+      } else if (e.key === "ArrowLeft" && isLightboxOpen) {
+        setSelectedImageIndex((prev) => (prev - 1 + images.length) % images.length);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isLightboxOpen, images.length]);
+
+  const getAngleLabel = (angle: string) => {
+    if (angle === "FRONT") return isCalculatorOrLab ? "Tampak Depan" : "Sampul Depan";
+    if (angle === "BACK_SPINE") return isCalculatorOrLab ? "Tampak Belakang" : "Belakang & Punggung";
+    return isCalculatorOrLab ? "Detail Kondisi" : "Halaman Dalam";
+  };
 
   const handleCheckout = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -119,18 +144,25 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-4">
-          <div className="relative aspect-[4/3] rounded-3xl bg-stone-100 border border-stone-200 overflow-hidden shadow-sm">
-            <SafeImage
-              src={currentImage?.url}
-              alt={listing.title}
-              courseCode={listing.courseCode}
-              title={listing.title}
-              category={listing.category}
-              angle={currentAngle}
-              className="w-full h-full object-cover"
-            />
+          {/* FOTO UTAMA DENGAN OBJECT-CONTAIN DAN KLIK LIGHTBOX */}
+          <div
+            onClick={() => setIsLightboxOpen(true)}
+            className="relative h-[380px] sm:h-[440px] rounded-3xl bg-slate-100 border border-stone-200 overflow-hidden shadow-sm cursor-zoom-in group flex items-center justify-center p-4"
+          >
+            <div className="w-full h-full flex items-center justify-center">
+              <SafeImage
+                src={currentImage?.url}
+                alt={listing.title}
+                courseCode={listing.courseCode}
+                title={listing.title}
+                category={listing.category}
+                angle={currentAngle}
+                className="w-full h-full object-contain max-h-full transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
+
             {listing.isHighlighted && (
-              <div className="absolute top-4 left-4 z-10">
+              <div className="absolute top-4 left-4 z-10 pointer-events-none">
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shadow-md">
                   <Sparkles className="w-3.5 h-3.5 fill-white" />
                   Listing Unggulan Kampus
@@ -138,12 +170,18 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
               </div>
             )}
             {savingsPct > 0 && (
-              <div className="absolute top-4 right-4 z-10">
+              <div className="absolute top-4 right-4 z-10 pointer-events-none">
                 <span className="px-3 py-1 rounded-full text-sm font-black bg-emerald-600 text-white shadow-md">
                   Hemat {savingsPct}%
                 </span>
               </div>
             )}
+
+            {/* BADGE KLIK UNTUK PERBERSAR */}
+            <div className="absolute bottom-4 right-4 z-10 bg-slate-900/80 backdrop-blur-md text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md opacity-90 group-hover:opacity-100 transition-opacity">
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span>Klik untuk perbesar</span>
+            </div>
           </div>
 
           <div>
@@ -152,12 +190,7 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
             </h4>
             <div className="grid grid-cols-3 gap-3">
               {images.map((img: any, idx: number) => {
-                const angleText =
-                  img.angle === "FRONT"
-                    ? (isCalculatorOrLab ? "Tampak Depan" : "Sampul Depan")
-                    : img.angle === "BACK_SPINE"
-                    ? (isCalculatorOrLab ? "Tampak Belakang" : "Belakang & Punggung")
-                    : (isCalculatorOrLab ? "Detail Kondisi" : "Halaman Dalam");
+                const angleText = getAngleLabel(img.angle);
 
                 return (
                   <button
@@ -170,7 +203,7 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
                         : "border-stone-200 hover:border-stone-400"
                     }`}
                   >
-                    <div className="aspect-[4/3] rounded-xl bg-stone-100 overflow-hidden">
+                    <div className="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden flex items-center justify-center p-1">
                       <SafeImage
                         src={img.url}
                         alt={angleText}
@@ -178,7 +211,7 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
                         title={listing.title}
                         category={listing.category}
                         angle={img.angle}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                     </div>
                     <span className="text-[11px] font-bold text-stone-800 block text-center truncate pt-0.5">
@@ -418,6 +451,77 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
           </div>
         </div>
       </div>
+
+      {/* FULLSCREEN LIGHTBOX MODAL */}
+      {isLightboxOpen && (
+        <div 
+          onClick={() => setIsLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          {/* Tombol Close */}
+          <button
+            type="button"
+            onClick={() => setIsLightboxOpen(false)}
+            aria-label="Tutup pratinjau foto"
+            className="absolute top-6 right-6 z-50 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shadow-lg"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {/* Tombol Navigasi Kiri */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }}
+            aria-label="Foto sebelumnya"
+            className="absolute left-4 sm:left-8 z-50 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shadow-lg"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+
+          {/* Tombol Navigasi Kanan */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedImageIndex((prev) => (prev + 1) % images.length);
+            }}
+            aria-label="Foto berikutnya"
+            className="absolute right-4 sm:right-8 z-50 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shadow-lg"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
+
+          {/* Konten Lightbox */}
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-[92vw] max-h-[85vh] flex flex-col items-center justify-center space-y-4"
+          >
+            <div className="relative max-h-[75vh] max-w-[90vw] overflow-hidden rounded-2xl bg-black/40 flex items-center justify-center p-2">
+              <SafeImage
+                src={currentImage?.url}
+                alt={listing.title}
+                courseCode={listing.courseCode}
+                title={listing.title}
+                category={listing.category}
+                angle={currentAngle}
+                className="max-h-[75vh] max-w-[90vw] object-contain rounded-xl shadow-2xl"
+              />
+            </div>
+
+            <div className="text-center space-y-1">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-600 text-white font-extrabold text-xs shadow-md">
+                {getAngleLabel(currentAngle)} ({selectedImageIndex + 1} dari {images.length})
+              </span>
+              <p className="text-stone-300 text-xs font-medium truncate max-w-md">
+                {listing.title} ({listing.courseCode})
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
