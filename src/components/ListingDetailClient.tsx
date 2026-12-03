@@ -26,6 +26,7 @@ import {
   Maximize2,
   X,
   ChevronLeft,
+  Trash2,
 } from "lucide-react";
 
 interface ListingDetailClientProps {
@@ -37,6 +38,8 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
   const router = useRouter();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -72,6 +75,7 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsLightboxOpen(false);
+        setIsDeleteModalOpen(false);
       } else if (e.key === "ArrowRight" && isLightboxOpen) {
         setSelectedImageIndex((prev) => (prev + 1) % images.length);
       } else if (e.key === "ArrowLeft" && isLightboxOpen) {
@@ -86,6 +90,31 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
     if (angle === "FRONT") return isCalculatorOrLab ? "Tampak Depan" : "Sampul Depan";
     if (angle === "BACK_SPINE") return isCalculatorOrLab ? "Tampak Belakang" : "Belakang & Punggung";
     return isCalculatorOrLab ? "Detail Kondisi" : "Halaman Dalam";
+  };
+
+  const handleDeleteListing = async () => {
+    setIsDeleting(true);
+    setErrorMessage(null);
+    try {
+      const res = await fetch(`/api/listings/${listing.id}`, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Gagal menghapus listing.");
+      }
+
+      startTransition(() => {
+        router.push("/catalog");
+        router.refresh();
+      });
+    } catch (err: any) {
+      console.error(err);
+      setErrorMessage(err.message || "Terjadi kesalahan saat menghapus listing.");
+      setIsDeleting(false);
+      setIsDeleteModalOpen(false);
+    }
   };
 
   const handleCheckout = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -303,8 +332,18 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
 
             <div className="pt-2">
               {isOwner ? (
-                <div className="p-4 rounded-2xl bg-amber-50 text-amber-900 text-xs font-bold text-center border border-amber-200">
-                  Ini adalah listing barang preloved milikmu sendiri.
+                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+                  <div className="text-amber-900 text-xs font-bold text-center">
+                    Ini adalah listing barang preloved milikmu sendiri.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsDeleteModalOpen(true)}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition text-xs shadow-sm"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>Hapus Barang</span>
+                  </button>
                 </div>
               ) : !isAvailable ? (
                 <div className="p-4 rounded-2xl bg-stone-100 text-stone-700 text-xs font-bold text-center border border-stone-200 uppercase tracking-wider">
@@ -451,6 +490,50 @@ export function ListingDetailClient({ listing, currentUser }: ListingDetailClien
           </div>
         </div>
       </div>
+
+      {/* MODAL KONFIRMASI HAPUS BARANG */}
+      {isDeleteModalOpen && (
+        <div 
+          onClick={() => !isDeleting && setIsDeleteModalOpen(false)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-stone-200"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto shadow-inner">
+              <Trash2 className="w-6 h-6" />
+            </div>
+
+            <div className="text-center space-y-2">
+              <h3 className="text-xl font-black text-stone-900">Hapus Barang Ini?</h3>
+              <p className="text-xs text-stone-500 leading-relaxed">
+                Apakah kamu yakin ingin menghapus listing barang ini? Tindakan ini tidak dapat dibatalkan dan akan menghapus riwayat penawaran terkait.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="py-3 px-4 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-100 font-bold text-xs transition-colors disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleDeleteListing}
+                className="py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Ya, Hapus</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* FULLSCREEN LIGHTBOX MODAL */}
       {isLightboxOpen && (
