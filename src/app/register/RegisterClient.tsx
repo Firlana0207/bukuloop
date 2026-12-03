@@ -223,15 +223,16 @@ export default function RegisterClient({
 
         <div>
           <label className="block text-xs font-bold text-stone-700 mb-1">
-            No. WhatsApp (Opsional)
+            No. WhatsApp / HP *
           </label>
           <input
             type="text"
             name="whatsapp"
+            required
             value={formData.whatsapp}
             onChange={handleChange}
             placeholder="08123456789"
-            className="w-full px-3.5 py-2 bg-stone-50 text-xs rounded-xl border border-stone-300 outline-none font-mono"
+            className="w-full px-3.5 py-2 bg-stone-50 text-xs rounded-xl border border-stone-300 focus:border-emerald-500 outline-none font-mono"
           />
         </div>
 

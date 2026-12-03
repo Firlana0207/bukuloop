@@ -18,7 +18,7 @@ export const registerSchema = z.object({
   faculty: z.string().trim().min(2, "Fakultas wajib diisi").max(100),
   major: z.string().trim().min(2, "Program studi wajib diisi").max(100),
   semester: z.coerce.number().int().min(1).max(14),
-  whatsapp: z.string().trim().max(20).optional().or(z.literal("")),
+  whatsapp: z.string().trim().min(8, "Nomor HP wajib diisi (minimal 8 digit)").max(20, "Nomor HP maksimal 20 digit"),
 });
 
 export const loginSchema = z.object({
