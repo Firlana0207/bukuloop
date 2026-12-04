@@ -41,7 +41,14 @@ export default function PaketMitraClient() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [contactInput, setContactInput] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"QRIS" | "TRANSFER" | "EWALLET">("QRIS");
+  const [paymentMethod, setPaymentMethod] = useState<"TRANSFER" | "EWALLET">("TRANSFER");
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
+
+  const handleCopy = (text: string, key: string) => {
+    navigator.clipboard.writeText(text);
+    setCopyStatus(key);
+    setTimeout(() => setCopyStatus(null), 2000);
+  };
   const [successMessage, setSuccessMessage] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -159,7 +166,7 @@ export default function PaketMitraClient() {
     setSelectedPlan(plan);
     setNameInput("");
     setContactInput("");
-    setPaymentMethod("QRIS");
+    setPaymentMethod("TRANSFER");
     setSuccessMessage(false);
     setIsModalOpen(true);
   };
@@ -170,9 +177,8 @@ export default function PaketMitraClient() {
     setIsSubmitting(true);
 
     const paymentLabelMap: Record<string, string> = {
-      QRIS: "QRIS BukuLoop (Instan)",
-      TRANSFER: "Transfer Bank / Virtual Account",
-      EWALLET: "E-Wallet (GoPay/DANA/OVO/ShopeePay)",
+      TRANSFER: "Transfer Bank",
+      EWALLET: "E-Wallet (GoPay)",
     };
 
     const paymentStr = selectedPlan.priceValue > 0 ? (paymentLabelMap[paymentMethod] || paymentMethod) : "Gratis (Tanpa Pembayaran)";
@@ -556,27 +562,6 @@ export default function PaketMitraClient() {
                         
                         <div className="grid grid-cols-1 gap-2">
                           <label 
-                            onClick={() => setPaymentMethod("QRIS")}
-                            className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
-                              paymentMethod === "QRIS"
-                                ? "border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600/30"
-                                : "border-slate-200 hover:bg-slate-50"
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="paymentMethod"
-                              checked={paymentMethod === "QRIS"}
-                              onChange={() => setPaymentMethod("QRIS")}
-                              className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
-                            />
-                            <div className="flex items-center gap-2 flex-1">
-                              <QrCode className="w-4 h-4 text-emerald-600 shrink-0" />
-                              <span className="text-xs font-bold text-slate-900">QRIS BukuLoop (Instan)</span>
-                            </div>
-                          </label>
-
-                          <label 
                             onClick={() => setPaymentMethod("TRANSFER")}
                             className={`flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
                               paymentMethod === "TRANSFER"
@@ -593,7 +578,7 @@ export default function PaketMitraClient() {
                             />
                             <div className="flex items-center gap-2 flex-1">
                               <CreditCard className="w-4 h-4 text-emerald-600 shrink-0" />
-                              <span className="text-xs font-bold text-slate-900">Transfer Bank / VA</span>
+                              <span className="text-xs font-bold text-slate-900">Transfer Bank</span>
                             </div>
                           </label>
 
@@ -614,37 +599,35 @@ export default function PaketMitraClient() {
                             />
                             <div className="flex items-center gap-2 flex-1">
                               <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
-                              <span className="text-xs font-bold text-slate-900">E-Wallet (GoPay/OVO/DANA)</span>
+                              <span className="text-xs font-bold text-slate-900">E-Wallet (DANA / GoPay)</span>
                             </div>
                           </label>
                         </div>
 
                         {/* Kotak Detail Pembayaran Kompak */}
                         <div className="bg-slate-900 text-white rounded-2xl p-3.5 space-y-2 shadow-inner">
-                          {paymentMethod === "QRIS" && (
-                            <div className="flex items-center gap-3">
-                              <div className="w-20 h-20 bg-white p-1.5 rounded-xl shrink-0 flex items-center justify-center">
-                                <svg viewBox="0 0 100 100" className="w-full h-full text-slate-900 fill-current">
-                                  <path d="M10 10h25v25H10zM15 15v15h15V15H15zM40 10h15v15H40zM65 10h25v25H65zM70 15v15h15V15H70zM10 40h15v15H10zM35 35h15v15H35zM60 40h15v15H60zM85 35h15v15H85zM40 60h15v15H40zM65 65h25v25H65zM70 70v15h15V70H70zM10 65h25v25H10zM15 70v15h15V70H15z" />
-                                </svg>
-                              </div>
-                              <div className="space-y-0.5 text-xs">
-                                <span className="font-extrabold text-emerald-400 block">QRIS BukuLoop Official</span>
-                                <span className="text-slate-200 block">Tagihan: <strong className="text-white">{formatIDR(selectedPlan.priceValue)}</strong></span>
-                                <span className="text-[10px] text-slate-400 block leading-tight">Scan dengan m-banking atau e-wallet apa saja</span>
-                              </div>
-                            </div>
-                          )}
-
                           {paymentMethod === "TRANSFER" && (
-                            <div className="space-y-1 text-xs">
+                            <div className="space-y-1.5 text-xs">
                               <div className="flex justify-between text-slate-300">
-                                <span>Bank / VA:</span>
-                                <span className="font-bold text-white">BCA / Mandiri VA</span>
+                                <span>Bank:</span>
+                                <span className="font-bold text-white">BRI</span>
+                              </div>
+                              <div className="flex justify-between items-center text-slate-300">
+                                <span>No. Rekening:</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-mono font-bold text-emerald-400">673801022882530</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy("673801022882530", "rek")}
+                                    className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded text-[10px] font-bold border border-slate-700 transition-colors"
+                                  >
+                                    {copyStatus === "rek" ? "Tersalin!" : "Salin"}
+                                  </button>
+                                </div>
                               </div>
                               <div className="flex justify-between text-slate-300">
-                                <span>No VA:</span>
-                                <span className="font-mono font-bold text-emerald-400">8801 2026 0700 1234</span>
+                                <span>Atas Nama:</span>
+                                <span className="font-bold text-white">BukuLoop</span>
                               </div>
                               <div className="flex justify-between text-slate-300 pt-1 border-t border-slate-800">
                                 <span>Total:</span>
@@ -654,14 +637,27 @@ export default function PaketMitraClient() {
                           )}
 
                           {paymentMethod === "EWALLET" && (
-                            <div className="space-y-1 text-xs">
+                            <div className="space-y-1.5 text-xs">
                               <div className="flex justify-between text-slate-300">
                                 <span>E-Wallet:</span>
-                                <span className="font-bold text-white">GoPay / OVO / DANA</span>
+                                <span className="font-bold text-white">GoPay</span>
+                              </div>
+                              <div className="flex justify-between items-center text-slate-300">
+                                <span>Nomor:</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-mono font-bold text-emerald-400">081326506706</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopy("081326506706", "ewallet")}
+                                    className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded text-[10px] font-bold border border-slate-700 transition-colors"
+                                  >
+                                    {copyStatus === "ewallet" ? "Tersalin!" : "Salin"}
+                                  </button>
+                                </div>
                               </div>
                               <div className="flex justify-between text-slate-300">
-                                <span>Nomor:</span>
-                                <span className="font-mono font-bold text-emerald-400">0812-2026-0700</span>
+                                <span>Atas Nama:</span>
+                                <span className="font-bold text-white">BukuLoop</span>
                               </div>
                               <div className="flex justify-between text-slate-300 pt-1 border-t border-slate-800">
                                 <span>Total:</span>
@@ -670,6 +666,11 @@ export default function PaketMitraClient() {
                             </div>
                           )}
                         </div>
+
+                        {/* Catatan Konfirmasi */}
+                        <p className="text-[11px] text-slate-500 leading-relaxed text-center px-1">
+                          Setelah melakukan transfer, klik tombol konfirmasi di bawah. Tim BukuLoop akan memverifikasi dan mengaktifkan paketmu maksimal 1x24 jam.
+                        </p>
                       </div>
 
                     </div>
