@@ -1,12 +1,12 @@
 import React from "react";
 import Link from "next/link";
-import { BookOpen, ShieldCheck, MapPin, Sparkles } from "lucide-react";
+import { BookOpen, ShieldCheck, MapPin, Sparkles, MessageCircle } from "lucide-react";
 
 export function Footer() {
   return (
     <footer className="bg-stone-900 text-stone-300 border-t border-stone-800 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-12">
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
@@ -28,7 +28,7 @@ export function Footer() {
 
           {/* Business Model & Transparency */}
           <div className="space-y-3">
-            <h4 className="text-white font-bold text-sm tracking-wider uppercase">
+            <h4 className="text-xs font-bold tracking-wider uppercase text-white mb-4">
               Model Bisnis Transparan
             </h4>
             <ul className="space-y-2 text-xs text-stone-400">
@@ -55,7 +55,7 @@ export function Footer() {
 
           {/* Quick Navigation */}
           <div className="space-y-3">
-            <h4 className="text-white font-bold text-sm tracking-wider uppercase">
+            <h4 className="text-xs font-bold tracking-wider uppercase text-white mb-4">
               Navigasi Cepat
             </h4>
             <ul className="space-y-2 text-sm">
@@ -78,6 +78,37 @@ export function Footer() {
                 <Link href="/transactions" className="hover:text-emerald-400 transition-colors">
                   Dasbor Transaksi COD
                 </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Hubungi Kami */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold tracking-wider uppercase text-white mb-4">
+              Hubungi Kami
+            </h4>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <a
+                  href="https://wa.me/6281326506706?text=Halo%20Tim%20BukuLoop,%20saya%20ingin%20bertanya%20seputar%20BukuLoop."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-zinc-300 hover:text-emerald-400 transition flex items-center gap-2.5"
+                >
+                  <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>BukuLoop Admin</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://instagram.com/bukuloop"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-zinc-300 hover:text-emerald-400 transition flex items-center gap-2.5"
+                >
+                  <span className="w-4 h-4 flex items-center justify-center font-bold text-emerald-400 text-xs shrink-0">ig</span>
+                  <span>@bukuloop</span>
+                </a>
               </li>
             </ul>
           </div>
