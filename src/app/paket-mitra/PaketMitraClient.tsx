@@ -459,7 +459,7 @@ export default function PaketMitraClient() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="https://wa.me/6281234567890"
+                href="https://wa.me/6281326506706?text=Halo%20Tim%20BukuLoop%2C%20saya%20tertarik%20untuk%20bertanya%20seputar%20kemitraan%20%2F%20sponsor%20kampus."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-colors border border-emerald-700 inline-flex items-center gap-2"
